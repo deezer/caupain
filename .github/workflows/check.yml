@@ -125,6 +125,7 @@ jobs:
         with:
           bundle-path: github-action/build/bundle
           version-catalog: github-action/fixtures/libs.versions.toml
+          gradle-wrapper-properties: github-action/fixtures/gradle-wrapper.properties
       - name: Check action outputs
         env:
           HAS_UPDATES: ${{ steps.default.outputs.has-updates }}
@@ -138,6 +139,7 @@ jobs:
         with:
           bundle-path: github-action/build/bundle
           version-catalog: github-action/fixtures/libs.versions.toml
+          gradle-wrapper-properties: github-action/fixtures/gradle-wrapper.properties
           config-file: github-action/fixtures/caupain.toml
           output-types: |
             markdown
@@ -160,6 +162,7 @@ jobs:
         with:
           bundle-path: github-action/build/bundle
           version-catalog: github-action/fixtures/libs.versions.toml
+          gradle-wrapper-properties: github-action/fixtures/gradle-wrapper.properties
           fail-on-updates: 'true'
           job-summary: 'false'
       - name: Check that the action failed on updates
