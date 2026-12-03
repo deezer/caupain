@@ -3,22 +3,33 @@
 ## Unreleased
 
 ### Added
-- GitHub Action to check for dependency updates from a workflow, with a report in the job 
-summary (#103). **Note:** the action is not available until the next version is released.
-- Display up-to-date dependencies when required (#102)
 
 ### Changed
-- In-place replacement now also updates Gradle wrapper properties (#98)
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
-- Gradle plugin now handles isolated projects and degrades gracefully when the configuration cache
-cannot be used (#101)
 
 ### Security
+
+## 1.11.0 - 2026-12-03
+
+### Added
+
+- GitHub Action to check for dependency updates from a workflow, with a report in the job 
+summary (#103).
+- Display up-to-date dependencies when required (#102)
+
+### Changed
+
+- In-place replacement now also updates Gradle wrapper properties (#98)
+
+### Fixed
+
+- Gradle plugin now handles isolated projects and degrades gracefully when the configuration cache
+cannot be used (#101)
 
 ## 1.10.1 - 2026-08-05
 
