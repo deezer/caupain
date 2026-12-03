@@ -5,6 +5,7 @@
 ### Added
 - GitHub Action to check for dependency updates from a workflow, with a report in the job 
 summary (#103). **Note:** the action is not available until the next version is released.
+- Display up-to-date dependencies when required (#102)
 
 ### Changed
 - In-place replacement now also updates Gradle wrapper properties (#98)
