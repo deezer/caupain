@@ -245,6 +245,11 @@ class CaupainCLI(
         help = "Do not check for Caupain updates on GitHub",
     ).flag()
 
+    private val reportUpToDate by option(
+        "--report-up-to-date",
+        help = "Display up-to-date dependencies in the reports",
+    ).flag()
+
     private val timesource = TimeSource.Monotonic
 
     init {
@@ -464,6 +469,7 @@ class CaupainCLI(
                 searchReleaseNote = releaseNoteOptions?.searchReleaseNote,
                 githubToken = releaseNoteOptions?.githubToken,
                 verifyExistence = verifyExistence,
+                reportUpToDateDependencies = reportUpToDate,
             ),
             defaultCacheDir = { appDirs.getUserCacheDir().toPath() },
             defaultGithubToken = { currentContext.readEnvvar("CAUPAIN_GITHUB_TOKEN") },

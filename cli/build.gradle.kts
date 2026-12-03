@@ -80,6 +80,7 @@ kotlin {
                 implementation(projects.cliConfig)
                 implementation(libs.app.dirs)
                 implementation(libs.kotlinx.io.okio)
+                implementation(projects.tools)
             }
         }
         commonTest {

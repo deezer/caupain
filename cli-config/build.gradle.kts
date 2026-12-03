@@ -52,6 +52,7 @@ kotlin {
         commonMain {
             dependencies {
                 api(projects.core)
+                implementation(projects.tools)
                 implementation(libs.kotlinx.serialization.toml)
                 implementation(libs.kotlinx.serialization.properties)
                 implementation(libs.kotlinx.io.okio)

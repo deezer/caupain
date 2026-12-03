@@ -106,6 +106,7 @@ All inputs are optional.
 | `search-release-notes`      | Search for the release notes of the updated versions on GitHub.                                                                | `false`                                      |
 | `github-token`              | GitHub token used to search release notes.                                                                                     | The token of the workflow                    |
 | `verify-existence`          | Verify that the `.pom` file exists before accepting a version update. This can slow down the check.                            | `false`                                      |
+| `report-up-to-date`         | Include the dependencies that are already up to date in the reports.                                                           | `false`                                      |
 | `cache-dir`                 | Directory of the HTTP cache.                                                                                                   | `caupain-cache` in the runner temp directory |
 | `no-cache`                  | Disable the HTTP cache.                                                                                                        | `false`                                      |
 | `clean-cache`               | Clean the HTTP cache before checking.                                                                                          | `false`                                      |

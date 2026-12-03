@@ -45,6 +45,10 @@ inputs:
       Verify that the .pom file exists before accepting a version update. This can slow down the
       check.
     required: false
+  report-up-to-date:
+    description: >-
+      Include the dependencies that are already up to date in the reports.
+    required: false
   cache-dir:
     description: >-
       Directory of the HTTP cache. Defaults to a directory in the temporary directory of the
@@ -130,6 +134,7 @@ runs:
         INPUT_SEARCH_RELEASE_NOTES: ${{ inputs.search-release-notes }}
         INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
         INPUT_VERIFY_EXISTENCE: ${{ inputs.verify-existence }}
+        INPUT_REPORT_UP_TO_DATE: ${{ inputs.report-up-to-date }}
         INPUT_CACHE_DIR: ${{ inputs.cache-dir }}
         INPUT_NO_CACHE: ${{ inputs.no-cache }}
         INPUT_CLEAN_CACHE: ${{ inputs.clean-cache }}

@@ -70,6 +70,7 @@ internal fun ActionEnvironment.readInputs(): ActionInputs {
             searchReleaseNote = booleanInput("search-release-notes"),
             githubToken = input("github-token"),
             verifyExistence = booleanInput("verify-existence") == true,
+            reportUpToDateDependencies = booleanInput("report-up-to-date") == true,
         ),
         gradleWrapperPropertiesPath = pathInput("gradle-wrapper-properties"),
         outputTypes = listInput("output-types").map { it.toOutputType() }.distinct(),

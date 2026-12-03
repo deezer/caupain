@@ -162,6 +162,7 @@ class CaupainActionTest {
             ),
             updateInfos = UPDATES.updateInfos,
             ignoredUpdateInfos = emptyList(),
+            upToDateDependencies = emptyList(),
             selfUpdateInfo = null,
             versionCatalog = null,
             versionCatalogInfo = null,
@@ -225,6 +226,7 @@ class CaupainActionTest {
             "GRADLE_STABILITY_LEVEL" to "rc",
             "SEARCH_RELEASE_NOTES" to "true",
             "VERIFY_EXISTENCE" to "true",
+            "REPORT_UP_TO_DATE" to "true",
         )
         val configuration = assertNotNull(configuration)
         assertEquals(listOf("a.toml".toPath(), "b.toml".toPath()), configuration.versionCatalogPaths.toList())
@@ -235,12 +237,26 @@ class CaupainActionTest {
         assertEquals(GradleStabilityLevel.RC, configuration.gradleStabilityLevel)
         assertTrue(configuration.searchReleaseNote)
         assertTrue(configuration.verifyExistence)
+        assertTrue(configuration.reportUpToDateDependencies)
     }
 
     @Test
     fun testNoCache() = runTest {
         run("NO_CACHE" to "true")
         assertNull(assertNotNull(configuration).cacheDir)
+    }
+
+    @Test
+    fun testReportUpToDateFromConfigurationFile() = runTest {
+        writeFile("caupain.toml", "reportUpToDateDependencies = true")
+        assertEquals(0, run())
+        assertTrue(assertNotNull(configuration).reportUpToDateDependencies)
+    }
+
+    @Test
+    fun testUpToDateDependenciesAreNotReportedByDefault() = runTest {
+        assertEquals(0, run())
+        assertFalse(assertNotNull(configuration).reportUpToDateDependencies)
     }
 
     @Test
@@ -417,6 +433,7 @@ class CaupainActionTest {
             gradleUpdateInfo = null,
             updateInfos = emptyMap(),
             ignoredUpdateInfos = emptyList(),
+            upToDateDependencies = emptyList(),
             selfUpdateInfo = null,
             versionCatalog = null,
             versionCatalogInfo = null,
@@ -435,6 +452,7 @@ class CaupainActionTest {
                 )
             ),
             ignoredUpdateInfos = emptyList(),
+            upToDateDependencies = emptyList(),
             selfUpdateInfo = null,
             versionCatalog = null,
             versionCatalogInfo = null,

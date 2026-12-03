@@ -27,6 +27,11 @@ package com.deezer.caupain.config
 
 import com.deezer.caupain.config.model.Configuration
 import com.deezer.caupain.config.serialization.DefaultToml
+import com.deezer.caupain.model.LibraryExclusion
+import com.deezer.caupain.model.LibraryInclusion
+import com.deezer.caupain.model.PluginExclusion
+import com.deezer.caupain.model.PluginInclusion
+import com.deezer.caupain.model.Repository
 import com.deezer.caupain.model.gradle.GradleStabilityLevel
 import kotlinx.serialization.decodeFromString
 import okio.Path
@@ -78,6 +83,13 @@ class ConfigurationResolverTest {
         assertFalse(result.searchReleaseNote)
         assertNull(result.githubToken)
         assertFalse(result.verifyExistence)
+        assertFalse(result.reportUpToDateDependencies)
+        assertEquals(emptyList(), result.excludedLibraries.toList())
+        assertEquals(emptyList(), result.excludedPlugins.toList())
+        assertEquals(emptySet(), result.includedKeys)
+        assertEquals(emptyList(), result.includedLibraries.toList())
+        assertEquals(emptyList(), result.includedPlugins.toList())
+        assertEquals(emptyList(), result.filters.toList())
     }
 
     @Test
@@ -103,11 +115,37 @@ class ConfigurationResolverTest {
                 searchReleaseNote = true
                 githubToken = "file-token"
                 verifyExistence = true
+                reportUpToDateDependencies = true
+                policyPluginDir = "file-plugins"
+                includedKeys = ["included"]
+                excludedLibraries = [{ group = "com.excluded", name = "lib" }]
+                excludedPlugins = ["com.excluded.plugin"]
+                includedLibraries = [{ group = "com.included", name = "lib" }]
+                includedPlugins = ["com.included.plugin"]
+                filters = [{ group = "com.example", versionFilter = "1.+" }]
+
+                [[repositories]]
+                url = "http://www.example.com/repo"
+
+                [[pluginRepositories]]
+                url = "http://www.example.com/plugin"
                 """.trimIndent()
             ),
             defaultCacheDir = { "default-cache".toPath() },
             defaultGithubToken = { "default-token" },
         )
+        assertEquals(listOf(Repository(url = "http://www.example.com/repo")), result.repositories.toList())
+        assertEquals(
+            listOf(Repository(url = "http://www.example.com/plugin")),
+            result.pluginRepositories.toList()
+        )
+        assertEquals("file-plugins".toPath(), result.policyPluginsDir)
+        assertEquals(setOf("included"), result.includedKeys)
+        assertEquals(listOf(LibraryExclusion("com.excluded", "lib")), result.excludedLibraries.toList())
+        assertEquals(listOf(PluginExclusion("com.excluded.plugin")), result.excludedPlugins.toList())
+        assertEquals(listOf(LibraryInclusion("com.included", "lib")), result.includedLibraries.toList())
+        assertEquals(listOf(PluginInclusion("com.included.plugin")), result.includedPlugins.toList())
+        assertEquals(1, result.filters.size)
         assertEquals(listOf("a.toml".toPath(), "b.toml".toPath()), result.versionCatalogPaths.toList())
         assertEquals(setOf("one"), result.excludedKeys)
         assertEquals(listOf("first", "second"), result.policies.toList())
@@ -118,6 +156,7 @@ class ConfigurationResolverTest {
         assertTrue(result.searchReleaseNote)
         assertEquals("file-token", result.githubToken)
         assertTrue(result.verifyExistence)
+        assertTrue(result.reportUpToDateDependencies)
     }
 
     @Test
@@ -147,6 +186,7 @@ class ConfigurationResolverTest {
                 searchReleaseNote = true,
                 githubToken = "override-token",
                 verifyExistence = true,
+                reportUpToDateDependencies = true,
             ),
             defaultCacheDir = { "default-cache".toPath() },
             defaultGithubToken = { "default-token" },
@@ -162,6 +202,43 @@ class ConfigurationResolverTest {
         assertTrue(result.searchReleaseNote)
         assertEquals("override-token", result.githubToken)
         assertTrue(result.verifyExistence)
+        assertTrue(result.reportUpToDateDependencies)
+    }
+
+    @Test
+    fun testBooleanOverridesCanOnlyEnableOptions() {
+        val enabledInFile = parse(
+            """
+            verifyExistence = true
+            reportUpToDateDependencies = true
+            """.trimIndent()
+        )
+        // A false override means "not set", so the configuration file value is kept
+        val kept = ConfigurationResolver.resolveConfiguration(enabledInFile)
+        assertTrue(kept.verifyExistence)
+        assertTrue(kept.reportUpToDateDependencies)
+
+        val disabledInFile = parse(
+            """
+            verifyExistence = false
+            reportUpToDateDependencies = false
+            """.trimIndent()
+        )
+        val enabled = ConfigurationResolver.resolveConfiguration(
+            disabledInFile,
+            ConfigurationOverrides(verifyExistence = true, reportUpToDateDependencies = true)
+        )
+        assertTrue(enabled.verifyExistence)
+        assertTrue(enabled.reportUpToDateDependencies)
+    }
+
+    @Test
+    fun testOverridesWithoutConfigurationFile() {
+        val result = ConfigurationResolver.resolveConfiguration(
+            parsedConfiguration = null,
+            overrides = ConfigurationOverrides(reportUpToDateDependencies = true),
+        )
+        assertTrue(result.reportUpToDateDependencies)
     }
 
     @Test

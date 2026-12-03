@@ -56,6 +56,7 @@ class ConfigurationOverrides(
     val searchReleaseNote: Boolean? = null,
     val githubToken: String? = null,
     val verifyExistence: Boolean = false,
+    val reportUpToDateDependencies: Boolean = false,
 )
 
 /**
@@ -131,7 +132,9 @@ object ConfigurationResolver {
                 ?: parsedConfiguration?.githubToken
                 ?: defaultGithubToken(),
             verifyExistence = overrides.verifyExistence
-                    || parsedConfiguration?.verifyExistence == true
+                    || parsedConfiguration?.verifyExistence == true,
+            reportUpToDateDependencies = overrides.reportUpToDateDependencies
+                    || parsedConfiguration?.reportUpToDateDependencies == true,
         )
     }
 

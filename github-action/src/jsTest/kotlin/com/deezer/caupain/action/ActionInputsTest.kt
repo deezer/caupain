@@ -56,6 +56,7 @@ class ActionInputsTest {
         assertNull(inputs.overrides.searchReleaseNote)
         assertNull(inputs.overrides.githubToken)
         assertFalse(inputs.overrides.verifyExistence)
+        assertFalse(inputs.overrides.reportUpToDateDependencies)
         assertNull(inputs.gradleWrapperPropertiesPath)
         assertEquals(emptyList(), inputs.outputTypes)
         assertNull(inputs.outputDir)
@@ -79,6 +80,7 @@ class ActionInputsTest {
             "SEARCH_RELEASE_NOTES" to "true",
             "GITHUB_TOKEN" to "token",
             "VERIFY_EXISTENCE" to "true",
+            "REPORT_UP_TO_DATE" to "true",
             "GRADLE_WRAPPER_PROPERTIES" to "wrapper.properties",
             "OUTPUT_TYPES" to "console\nMarkdown\nhtml\njson\nhtml",
             "OUTPUT_DIR" to "reports",
@@ -98,6 +100,7 @@ class ActionInputsTest {
         assertEquals(true, inputs.overrides.searchReleaseNote)
         assertEquals("token", inputs.overrides.githubToken)
         assertTrue(inputs.overrides.verifyExistence)
+        assertTrue(inputs.overrides.reportUpToDateDependencies)
         assertEquals("wrapper.properties".toPath(), inputs.gradleWrapperPropertiesPath)
         assertEquals(
             listOf(OutputType.CONSOLE, OutputType.MARKDOWN, OutputType.HTML, OutputType.JSON),
