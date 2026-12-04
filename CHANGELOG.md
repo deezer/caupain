@@ -11,9 +11,14 @@
 ### Removed
 
 ### Fixed
-- Shell completions (#105)
 
 ### Security
+
+## 1.11.2 - 2026-12-04
+
+### Fixed
+
+- Shell completions (#105)
 
 ## 1.11.1 - 2026-12-04
 
