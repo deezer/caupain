@@ -31,6 +31,11 @@ You can then install Caupain with the following command:
 sudo apt install caupain
 ```
 
+You can also install Caupain via Homebrew by running the following command:
+```bash
+brew install deezer/repo/caupain
+```
+
 ### Windows
 
 You can install Caupain via Chocolatey by running the following command:
