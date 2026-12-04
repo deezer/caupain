@@ -376,8 +376,16 @@ want to make sure that it is not used by accident.
 
 ## Completions
 
-Shell completions can be found in the [completions](completions) directory. You can source them in
-your shell to enable completions for the `caupain` command.
+Shell completions are installed automatically by the Homebrew formula and the Debian package.
+Otherwise, they can be found in the [completions](completions) directory:
+- Bash: source `bash-completion.sh`, or copy it as `caupain` in a `bash-completion/completions` directory
+- Zsh: source `zsh-completion.sh`, or copy it as `_caupain` in a directory of your `$fpath` before
+  `compinit` runs
+- Fish: copy `fish-completion.sh` as `caupain.fish` in a directory of your `$fish_complete_path`
+  (for example `~/.config/fish/completions`)
+
+Completion scripts are generated with `./generateCompletions.sh`, which also adapts the zsh one
+so that it works both when sourced and when autoloaded.
 
 ## Build locally
 
