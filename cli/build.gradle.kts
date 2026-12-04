@@ -240,7 +240,7 @@ val zipAndCopyTasks = BUILD_TARGETS.map { target ->
         useFileSystemPermissions()
         isPreserveFileTimestamps = true
         destinationDirectory.set(project.layout.buildDirectory.dir("bin/zip"))
-        archiveFileName.set("caupain-$version-${target.platformName}.zip")
+        archiveFileName.set("caupain-$version-${target.fullArchName}.zip")
         dependsOn("${target.fullArchName}Binaries")
     }
 }

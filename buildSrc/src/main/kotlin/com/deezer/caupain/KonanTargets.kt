@@ -53,11 +53,3 @@ val KonanTarget.fullArchName: String
         KonanTarget.MACOS_ARM64 -> "macosArm64"
         else -> error("Unsupported target $this")
     }
-
-val KonanTarget.platformName: String
-    get() = when (family) {
-        Family.LINUX -> "linux"
-        Family.MINGW -> "windows"
-        Family.OSX -> "macos"
-        else -> error("Unsupported target $this")
-    }
