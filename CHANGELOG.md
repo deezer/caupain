@@ -11,6 +11,7 @@
 ### Removed
 
 ### Fixed
+- Shell completions (#105)
 
 ### Security
 
