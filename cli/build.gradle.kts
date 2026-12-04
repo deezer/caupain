@@ -30,6 +30,14 @@ plugins {
 
 fun org.jetbrains.kotlin.gradle.plugin.mpp.NativeBinary.addLinuxLinkerOpts() {
     linkerOpts.add("--allow-multiple-definition")
+    // The platform.posix klib always links -lcrypt (and others) even when no symbol is used.
+    // Only record the libraries the binary actually needs, so it doesn't depend on libcrypt.so.1.
+    linkerOpts.add("--as-needed")
+    // Lets packagers (e.g. Homebrew) point the binary at their own shared libraries, like libz,
+    // with -Pcaupain.linux.rpath=<dir>[:<dir>...]
+    providers.gradleProperty("caupain.linux.rpath").orNull?.let { rpath ->
+        linkerOpts.addAll(listOf("-rpath", rpath))
+    }
 }
 
 fun KotlinNativeTarget.configureTarget() {
