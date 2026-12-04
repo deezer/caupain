@@ -4,7 +4,6 @@ import com.deezer.caupain.BUILD_TARGETS
 import com.deezer.caupain.fullArchName
 import com.deezer.caupain.getFilePath
 import com.deezer.caupain.getOutFileName
-import com.deezer.caupain.platformName
 import com.deezer.caupain.rename
 import com.deezer.caupain.tasks.CreateChocolateyFilesTask
 import com.deezer.caupain.tasks.RenameCurrentBinaryTask
