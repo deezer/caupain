@@ -14,6 +14,12 @@
 
 ### Security
 
+## 1.11.1 - 2026-12-04
+
+### Fixed
+
+- Submodules Maven publication
+
 ## 1.11.0 - 2026-12-03
 
 ### Added
