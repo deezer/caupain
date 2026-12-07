@@ -1,9 +1,11 @@
 #!/usr/bin/env fish
 # Checks that the fish completion script completes caupain options and their values.
 #
-# Usage: fish --no-config test-fish.fish [completion-script]
+# Usage: fish --no-config test-fish.fish <completion-script>
+#    or: XDG_CONFIG_HOME="$(mktemp -d)" fish test-fish.fish
 # Without argument, the completion installed on the system is autoloaded from
-# $fish_complete_path, as it is in an interactive shell.
+# $fish_complete_path, as it is in an interactive shell. Don't use --no-config in
+# that case: it also skips fish's own config.fish, which sets $fish_complete_path.
 
 if set -q argv[1]
     source $argv[1]; or exit 1

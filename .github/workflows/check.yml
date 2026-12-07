@@ -70,7 +70,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y bash-completion zsh fish
           bash cli/tests/completions/test-bash.sh
           zsh cli/tests/completions/test-zsh.zsh
-          fish --no-config cli/tests/completions/test-fish.fish
+          XDG_CONFIG_HOME="$(mktemp -d)" fish cli/tests/completions/test-fish.fish
         if: matrix.os == 'ubuntu-latest' && github.event_name != 'pull_request'
       - name: Upload ARM64 DEB
         uses: actions/upload-artifact@v7
