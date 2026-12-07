@@ -30,6 +30,8 @@ import com.github.ajalt.clikt.completion.CompletionCandidates.Custom.ShellType
 import com.github.ajalt.clikt.core.BaseCliktCommand
 import com.github.ajalt.clikt.parameters.options.Option
 
+// Will be deleted once https://github.com/ajalt/clikt/pull/664 is merged
+
 /**
  * Generates a completion script that uses zsh's native completion system, so that option and
  * subcommand descriptions are shown.

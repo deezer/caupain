@@ -383,9 +383,11 @@ Otherwise, they can be found in the [completions](completions) directory:
   `compinit` runs
 - Fish: copy `fish-completion.sh` as `caupain.fish` in a directory of your `$fish_complete_path`
   (for example `~/.config/fish/completions`)
-
-Completion scripts are generated with `./generateCompletions.sh`, which also adapts the zsh one
-so that it works both when sourced and when autoloaded.
+- PowerShell: dot-source `powershell-completion.ps1` from your profile (`$PROFILE`). The Chocolatey
+  package ships it, but doesn't enable it: to do so, add this line to your profile
+  ```pwsh
+  . "$env:ChocolateyInstall\lib\caupain\tools\completions\caupain.ps1"
+  ```
 
 ## Build locally
 

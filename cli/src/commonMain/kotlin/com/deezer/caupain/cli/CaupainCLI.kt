@@ -34,6 +34,7 @@ import com.deezer.caupain.GradleWrapperVersionReplacer
 import com.deezer.caupain.UnavailableCacheException
 import com.deezer.caupain.cli.internal.GradleWrapperPropertiesWriter
 import com.deezer.caupain.cli.internal.OutputSink
+import com.deezer.caupain.cli.internal.PowershellCompletionGenerator
 import com.deezer.caupain.cli.internal.ZshCompletionGenerator
 import com.deezer.caupain.cli.internal.path
 import com.deezer.caupain.cli.internal.sink
@@ -279,13 +280,16 @@ class CaupainCLI(
                 help = "Generate completion script",
                 hidden = true,
                 eager = true,
-                metavar = "(bash|zsh|fish)"
+                metavar = "(bash|zsh|fish|powershell)"
             ).validate { shell ->
                 throw PrintCompletionMessage(
-                    if (shell.trim().lowercase() == "zsh") {
-                        ZshCompletionGenerator.generateZshCompletion(context.command)
-                    } else {
-                        generateCompletionForCommand(context.command, shell)
+                    when (shell.trim().lowercase()) {
+                        "zsh" -> ZshCompletionGenerator.generateZshCompletion(context.command)
+
+                        "powershell" ->
+                            PowershellCompletionGenerator.generatePowershellCompletion(context.command)
+
+                        else -> generateCompletionForCommand(context.command, shell)
                     }
                 )
             })
