@@ -4,15 +4,41 @@ inputs:
   job-type:
     description: 'Type of the job requesting the cache (e.g., publish, test, etc.)'
     required: true
+  read-only:
+    description: 'Only restore the cache, never save it. Defaults to read-only everywhere except on the default branch, like gradle/actions/setup-gradle.'
+    required: false
+    default: ${{ github.ref_name != github.event.repository.default_branch }}
 runs:
   using: "composite"
   steps:
+    - name: Compute cache keys
+      id: keys
+      shell: bash
+      env:
+        PREFIX: konan|${{ runner.os }}|${{ runner.arch }}|${{ inputs.job-type }}
+        HASH: ${{ hashFiles('**/*.gradle*') }}|${{ hashFiles('**/gradle/wrapper/gradle-wrapper.properties') }}|${{ hashFiles('**/gradle/libs.versions.toml') }}
+        OS: ${{ runner.os }}
+        ARCH: ${{ runner.arch }}
+      run: |
+        echo "key=$PREFIX|$HASH" >> "$GITHUB_OUTPUT"
+        {
+          echo "restore-keys<<EOF"
+          echo "$PREFIX"
+          echo "konan|$OS|$ARCH"
+          echo "konan|$OS"
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
     - name: Cache
+      if: inputs.read-only != 'true'
       uses: actions/cache@v6
       with:
         path: ~/.konan
-        key: konan|${{ runner.os }}|${{ runner.arch }}|${{ inputs.job-type }}|${{ hashFiles('**/*.gradle*') }}|${{ hashFiles('**/gradle/wrapper/gradle-wrapper.properties') }}|${{ hashFiles('**/gradle/libs.versions.toml') }}
-        restore-keys: |
-          konan|${{ runner.os }}|${{ runner.arch }}|${{ inputs.job-type }}
-          konan|${{ runner.os }}|${{ runner.arch }}
-          konan|${{ runner.os }}
+        key: ${{ steps.keys.outputs.key }}
+        restore-keys: ${{ steps.keys.outputs.restore-keys }}
+    - name: Restore cache (read-only)
+      if: inputs.read-only == 'true'
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.konan
+        key: ${{ steps.keys.outputs.key }}
+        restore-keys: ${{ steps.keys.outputs.restore-keys }}
