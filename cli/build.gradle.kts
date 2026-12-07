@@ -172,6 +172,19 @@ ospackage {
             other.read = true
         }
     }
+    // Fish completion
+    from(layout.projectDirectory.file("completions/fish-completion.sh")) {
+        into("share/fish/vendor_completions.d")
+        rename("caupain.fish")
+        filePermissions {
+            user {
+                read = true
+                write = true
+            }
+            group.read = true
+            other.read = true
+        }
+    }
 }
 
 fun ProjectPackagingExtension.from(sourcePath: Any, configure: CopySpec.() -> Unit) {
@@ -186,7 +199,7 @@ for (target in linuxTargets) {
         dependsOn(buildLinuxBinariesTask)
         archStr = if (target.architecture == Architecture.ARM64) "arm64" else "amd64"
         from(layout.buildDirectory.dir("bin/${target.fullArchName}/releaseExecutable/caupain.kexe")) {
-            into("bin")
+            into("/usr/bin")
             rename("caupain")
             filePermissions {
                 user {
