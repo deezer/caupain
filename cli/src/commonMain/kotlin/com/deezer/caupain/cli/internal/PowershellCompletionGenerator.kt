@@ -147,10 +147,9 @@ internal object PowershellCompletionGenerator {
     @Suppress("StringLiteralDuplication") // More readable this way
     private fun StringBuilder.emitFallbackCase(node: CmdNode, indent: String) {
         val cmd = node.command
-        val optionsWithValues = cmd
+        val hasOptions = cmd
             .registeredOptions()
-            .filter { !it.hidden && it.nvalues.first > 0 }
-        val hasOptions = optionsWithValues.isNotEmpty()
+            .any { !it.hidden && it.nvalues.first > 0 }
         val subcommands = cmd.registeredSubcommands()
 
         val hasFallback = subcommands.isNotEmpty() || cmd.registeredArguments().isNotEmpty()
@@ -170,10 +169,9 @@ internal object PowershellCompletionGenerator {
 
     private fun StringBuilder.emitFallbackCaseWildcard(node: CmdNode, indent: String) {
         val cmd = node.command
-        val optionsWithValues = cmd
+        val hasOptions = cmd
             .registeredOptions()
-            .filter { !it.hidden && it.nvalues.first > 0 }
-        val hasOptions = optionsWithValues.isNotEmpty()
+            .any { !it.hidden && it.nvalues.first > 0 }
         val subcommands = cmd.registeredSubcommands()
 
         val hasFallback = subcommands.isNotEmpty() || cmd.registeredArguments().isNotEmpty()
