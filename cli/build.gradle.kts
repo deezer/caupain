@@ -5,8 +5,11 @@ import com.deezer.caupain.fullArchName
 import com.deezer.caupain.getFilePath
 import com.deezer.caupain.getOutFileName
 import com.deezer.caupain.rename
+import com.deezer.caupain.tasks.CheckCliDocsTask
 import com.deezer.caupain.tasks.CreateChocolateyFilesTask
+import com.deezer.caupain.tasks.GenerateCliDocsTask
 import com.deezer.caupain.tasks.RenameCurrentBinaryTask
+import com.deezer.caupain.tasks.UpdateCliDocsTask
 import com.netflix.gradle.plugins.deb.Deb
 import com.netflix.gradle.plugins.packaging.ProjectPackagingExtension
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
@@ -229,9 +232,40 @@ tasks.register("buildCurrentArchBinary") {
     finalizedBy(renameCurrentBinaryTask)
 }
 
-tasks.named<JavaExec>("runJvm") {
+val runJvm = tasks.named<JavaExec>("runJvm") {
     workingDir = rootProject.projectDir
 }
+
+// CLI docs (completion scripts and README usage section) validation, in the same fashion as ABI validation
+val generateCliDocs = tasks.register<GenerateCliDocsTask>("generateCliDocs") {
+    description = "Generates the CLI help message and completion scripts"
+    // Same setup as the run task. Its properties are read directly, mapping the task provider
+    // would make this task depend on it (and actually run the CLI)
+    classpath.from(runJvm.get().classpath)
+    mainClass = runJvm.get().mainClass
+    outputDir = layout.buildDirectory.dir("cli-docs")
+}
+val updateCliDocs = tasks.register<UpdateCliDocsTask>("updateCliDocs") {
+    group = "documentation"
+    description = "Updates the completion scripts and the README usage section"
+    generatedDir = generateCliDocs.flatMap { it.outputDir }
+    completionsDir = layout.projectDirectory.dir("completions")
+    readme = layout.projectDirectory.file("README.md")
+}
+val checkCliDocs = tasks.register<CheckCliDocsTask>("checkCliDocs") {
+    group = "verification"
+    description = "Checks that the completion scripts and the README usage section are up-to-date"
+    generatedDir = generateCliDocs.flatMap { it.outputDir }
+    completionsDir = layout.projectDirectory.dir("completions")
+    readme = layout.projectDirectory.file("README.md")
+    // Plain string, mapping the task provider would make this task depend on it
+    updateTaskPath = "${project.path}:${updateCliDocs.name}"
+    markerFile = layout.buildDirectory.file("cli-docs-check/marker")
+}
+tasks.named("check") {
+    dependsOn(checkCliDocs)
+}
+
 val zipAndCopyTasks = BUILD_TARGETS.map { target ->
     tasks.register<Zip>("${target.fullArchName}ZipAndCopyBinary") {
         from(project.layout.buildDirectory.file("bin/${target.getFilePath("caupain")}"))

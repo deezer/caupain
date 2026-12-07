@@ -34,6 +34,7 @@ import com.deezer.caupain.GradleWrapperVersionReplacer
 import com.deezer.caupain.UnavailableCacheException
 import com.deezer.caupain.cli.internal.GradleWrapperPropertiesWriter
 import com.deezer.caupain.cli.internal.OutputSink
+import com.deezer.caupain.cli.internal.ZshCompletionGenerator
 import com.deezer.caupain.cli.internal.path
 import com.deezer.caupain.cli.internal.sink
 import com.deezer.caupain.cli.model.Formatter
@@ -53,8 +54,9 @@ import com.deezer.caupain.model.Logger
 import com.deezer.caupain.model.gradle.GradleStabilityLevel
 import com.deezer.caupain.resolver.SelfUpdateResolver
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
-import com.github.ajalt.clikt.completion.completionOption
+import com.github.ajalt.clikt.completion.CompletionGenerator.generateCompletionForCommand
 import com.github.ajalt.clikt.core.Abort
+import com.github.ajalt.clikt.core.PrintCompletionMessage
 import com.github.ajalt.clikt.core.PrintMessage
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.core.context
@@ -75,6 +77,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.options.split
 import com.github.ajalt.clikt.parameters.options.unique
+import com.github.ajalt.clikt.parameters.options.validate
 import com.github.ajalt.clikt.parameters.options.versionOption
 import com.github.ajalt.clikt.parameters.types.choice
 import com.github.ajalt.mordant.animation.coroutines.CoroutineProgressTaskAnimator
@@ -101,7 +104,10 @@ import okio.SYSTEM
 import kotlin.time.TimeSource
 import com.deezer.caupain.config.model.Configuration as ParsedConfiguration
 
-@Suppress("LongParameterList") // Needed for dependency injection
+@Suppress(
+    "LongParameterList", // Needed for dependency injection
+    "TooManyFunctions", // Entry class
+)
 class CaupainCLI(
     private val fileSystem: FileSystem = FileSystem.SYSTEM,
     private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
@@ -262,8 +268,27 @@ class CaupainCLI(
                 )
             }
         }
-        completionOption(help = "Generate completion script", hidden = true)
+        completionOption()
         versionOption(BuildConfig.VERSION)
+    }
+
+    private fun completionOption() {
+        registerOption(
+            option(
+                "--generate-completion",
+                help = "Generate completion script",
+                hidden = true,
+                eager = true,
+                metavar = "(bash|zsh|fish)"
+            ).validate { shell ->
+                throw PrintCompletionMessage(
+                    if (shell.trim().lowercase() == "zsh") {
+                        ZshCompletionGenerator.generateZshCompletion(context.command)
+                    } else {
+                        generateCompletionForCommand(context.command, shell)
+                    }
+                )
+            })
     }
 
     @Suppress("CyclomaticComplexMethod", "LongMethod")
