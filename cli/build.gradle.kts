@@ -235,8 +235,15 @@ val createChocolateyFilesTask = tasks.register<CreateChocolateyFilesTask>("creat
 }
 tasks.register<Copy>("buildChoco") {
     dependsOn("mingwX64Binaries", createChocolateyFilesTask)
-    into(layout.buildDirectory.dir("distributions/chocolatey/tools/bin"))
-    from(layout.buildDirectory.dir("bin/mingwX64/releaseExecutable/caupain.exe"))
+    into(layout.buildDirectory.dir("distributions/chocolatey/tools"))
+    from(layout.buildDirectory.dir("bin/mingwX64/releaseExecutable/caupain.exe")) {
+        into("bin")
+    }
+    // PowerShell completion, not shimmed by Chocolatey and to be dot-sourced from the user's profile
+    from(layout.projectDirectory.file("completions/powershell-completion.ps1")) {
+        into("completions")
+        rename("caupain.ps1")
+    }
 }
 
 val renameCurrentBinaryTask = tasks.register<RenameCurrentBinaryTask>("renameCurrentArchBinary")

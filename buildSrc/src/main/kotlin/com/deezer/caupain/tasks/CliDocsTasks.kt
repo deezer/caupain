@@ -48,11 +48,16 @@ import java.io.File
 import javax.inject.Inject
 
 /** Shells for which a completion script is generated and committed in the repository. */
-val COMPLETION_SHELLS = listOf("bash", "zsh", "fish")
+enum class CompletionShell(val extension: String = "sh") {
+    BASH,
+    ZSH,
+    FISH,
+    POWERSHELL("ps1");
+
+    val completionScriptFilename = "${name.lowercase()}-completion.$extension"
+}
 
 private const val HELP_FILE_NAME = "help.txt"
-
-private fun completionFileName(shell: String) = "$shell-completion.sh"
 
 /**
  * Runs the CLI to dump its help message and its completion scripts in [outputDir].
@@ -76,8 +81,12 @@ abstract class GenerateCliDocsTask @Inject constructor(
         val dir = outputDir.get().asFile
         dir.mkdirs()
         run(dir.resolve(HELP_FILE_NAME), "--help")
-        for (shell in COMPLETION_SHELLS) {
-            run(dir.resolve(completionFileName(shell)), "--generate-completion", shell)
+        for (shell in CompletionShell.entries) {
+            run(
+                dir.resolve(shell.completionScriptFilename),
+                "--generate-completion",
+                shell.name.lowercase()
+            )
         }
     }
 
@@ -110,11 +119,11 @@ abstract class CliDocsTask : DefaultTask() {
     protected fun generatedHelp(): String =
         generatedDir.get().asFile.resolve(HELP_FILE_NAME).readText()
 
-    protected fun generatedCompletion(shell: String): File =
-        generatedDir.get().asFile.resolve(completionFileName(shell))
+    protected fun generatedCompletion(shell: CompletionShell): File =
+        generatedDir.get().asFile.resolve(shell.completionScriptFilename)
 
-    protected fun committedCompletion(shell: String): File =
-        completionsDir.get().asFile.resolve(completionFileName(shell))
+    protected fun committedCompletion(shell: CompletionShell): File =
+        completionsDir.get().asFile.resolve(shell.completionScriptFilename)
 
     /** Returns the README content with its usage section replaced by [help]. */
     protected fun readmeWithUsage(readmeText: String, help: String): String {
@@ -161,7 +170,7 @@ abstract class CheckCliDocsTask : CliDocsTask() {
     @TaskAction
     fun check() {
         val outdated = buildList {
-            for (shell in COMPLETION_SHELLS) {
+            for (shell in CompletionShell.entries) {
                 val committed = committedCompletion(shell)
                 if (!committed.isFile || committed.readText() != generatedCompletion(shell).readText()) {
                     add(committed)
@@ -204,7 +213,7 @@ abstract class UpdateCliDocsTask : CliDocsTask() {
     fun update() {
         val dir = completionsDir.get().asFile
         dir.mkdirs()
-        for (shell in COMPLETION_SHELLS) {
+        for (shell in CompletionShell.entries) {
             generatedCompletion(shell).copyTo(committedCompletion(shell), overwrite = true)
         }
         val readmeFile = readme.get().asFile

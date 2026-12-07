@@ -67,6 +67,10 @@ jobs:
           ./gradlew :cli:buildAllDebs --stacktrace --no-configuration-cache
           sudo dpkg -i cli/build/distributions/*_amd64.deb
           caupain --version
+          sudo apt-get update && sudo apt-get install -y bash-completion zsh fish
+          bash cli/tests/completions/test-bash.sh
+          zsh cli/tests/completions/test-zsh.zsh
+          fish --no-config cli/tests/completions/test-fish.fish
         if: matrix.os == 'ubuntu-latest' && github.event_name != 'pull_request'
       - name: Upload ARM64 DEB
         uses: actions/upload-artifact@v7
@@ -82,6 +86,7 @@ jobs:
           choco pack
           choco install caupain --debug --verbose --source .
           caupain --version
+          pwsh -NoProfile -File ${{ github.workspace }}\cli\tests\completions\test-powershell.ps1
         if: matrix.os == 'windows-latest' && github.event_name != 'pull_request'
       - name: Upload reports
         uses: actions/upload-artifact@v7
@@ -89,6 +94,18 @@ jobs:
         with:
           name: check-results-${{ matrix.os }}
           path: '*/build/test-results/**/TEST-*.xml'
+
+  test-completions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install shells
+        run: sudo apt-get update && sudo apt-get install -y zsh fish
+      - name: Test completion scripts
+        run: cli/tests/completions/test-all.sh
 
   test-action:
     strategy:
