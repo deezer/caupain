@@ -24,6 +24,7 @@
 
 package com.deezer.caupain.model
 
+import com.deezer.caupain.toStaticVersion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -151,35 +152,47 @@ class GradleDependencyVersionTest {
 
     @Test
     fun testRangeUnionParsing() {
-        fun v(text: String) = GradleDependencyVersion(text) as GradleDependencyVersion.Static
-
         val union = GradleDependencyVersion("(,1.0],[1.2,)")
         assertIs<GradleDependencyVersion.RangeUnion>(union)
         assertEquals(2, union.ranges.size)
-        assertTrue(v("0.5") in union)
-        assertTrue(v("1.0") in union)
-        assertFalse(v("1.1") in union)
-        assertTrue(v("1.2") in union)
-        assertTrue(v("2.0") in union)
-        assertFalse(union.isUpdate(v("1.1")))
-        assertFalse(union.isUpdate(v("3.0")))
+        assertTrue("0.5".toStaticVersion() in union)
+        assertTrue("1.0".toStaticVersion() in union)
+        assertFalse("1.1".toStaticVersion() in union)
+        assertTrue("1.2".toStaticVersion() in union)
+        assertTrue("2.0".toStaticVersion() in union)
+        assertFalse(union.isUpdate("1.1".toStaticVersion()))
+        assertFalse(union.isUpdate("3.0".toStaticVersion()))
 
         val hole = GradleDependencyVersion("(,1.1),(1.1,)")
         assertIs<GradleDependencyVersion.RangeUnion>(hole)
-        assertTrue(v("1.0") in hole)
-        assertFalse(v("1.1") in hole)
-        assertTrue(v("1.2") in hole)
-        assertFalse(hole.isUpdate(v("1.1")))
+        assertTrue("1.0".toStaticVersion() in hole)
+        assertFalse("1.1".toStaticVersion() in hole)
+        assertTrue("1.2".toStaticVersion() in hole)
+        assertFalse(hole.isUpdate("1.1".toStaticVersion()))
 
         val bounded = GradleDependencyVersion("[1,2], [3,4)")
         assertIs<GradleDependencyVersion.RangeUnion>(bounded)
-        assertTrue(v("1.5") in bounded)
-        assertFalse(v("2.5") in bounded)
-        assertTrue(v("3.5") in bounded)
-        assertFalse(v("4") in bounded)
-        assertFalse(bounded.isUpdate(v("2.5")))
-        assertTrue(bounded.isUpdate(v("4")))
-        assertTrue(bounded.isUpdate(v("5")))
+        assertTrue("1.5".toStaticVersion() in bounded)
+        assertFalse("2.5".toStaticVersion() in bounded)
+        assertTrue("3.5".toStaticVersion() in bounded)
+        assertFalse("4".toStaticVersion() in bounded)
+        assertFalse(bounded.isUpdate("2.5".toStaticVersion()))
+        assertTrue(bounded.isUpdate("4".toStaticVersion()))
+        assertTrue(bounded.isUpdate("5".toStaticVersion()))
+    }
+
+    @Test
+    fun testHardRange() {
+        assertEquals("1.0".toStaticVersion(), GradleDependencyVersion("[1.0]"))
+        assertEquals("1.0".toStaticVersion(), GradleDependencyVersion("[ 1.0 ]"))
+        assertIs<GradleDependencyVersion.Snapshot>(GradleDependencyVersion("[1.0-SNAPSHOT]"))
+        assertIs<GradleDependencyVersion.Unknown>(GradleDependencyVersion("[1.+]"))
+
+        val union = GradleDependencyVersion("[1.0],[2.0,)")
+        assertIs<GradleDependencyVersion.RangeUnion>(union)
+        assertTrue("1.0".toStaticVersion() in union)
+        assertFalse("1.5".toStaticVersion() in union)
+        assertTrue("2.5".toStaticVersion() in union)
     }
 
     @Test
