@@ -130,7 +130,7 @@ internal class DefaultAvailableVersionsResolver(
     }
 
     override fun close() {
-        if (!manageHttpClient) httpClient.close()
+        if (manageHttpClient) httpClient.close()
     }
 }
 

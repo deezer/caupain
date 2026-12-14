@@ -27,15 +27,21 @@
 
 package com.deezer.caupain.internal
 
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 
+/**
+ * Maps the failure of this result, if any. [CancellationException]s are never transformed, so that
+ * coroutine cancellation is preserved.
+ */
 internal inline fun <T> Result<T>.mapError(transform: (Throwable) -> Throwable): Result<T> {
     contract {
         callsInPlace(transform, InvocationKind.AT_MOST_ONCE)
     }
     return exceptionOrNull()
+        ?.takeUnless { it is CancellationException }
         ?.let { Result.failure(transform(it)) }
         ?: this
 }
