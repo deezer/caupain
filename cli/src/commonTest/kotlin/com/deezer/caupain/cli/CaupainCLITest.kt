@@ -85,7 +85,7 @@ class CaupainCLITest {
         fileSystem.write(versionCatalogPath) { writeUtf8("") }
         fileSystem.createDirectories(mockPolicyPluginDir)
         fileSystem.createDirectories(cacheDir)
-        checker = mock {
+        checker = mock(MockMode.autoUnit) {
             every { progress } returns mockProgressFlow
         }
         replacer = mock(MockMode.autoUnit)
