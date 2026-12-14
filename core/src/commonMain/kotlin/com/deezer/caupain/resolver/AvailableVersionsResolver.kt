@@ -67,7 +67,14 @@ public interface AvailableVersionsResolver : AutoCloseable {
  * Creates a new [AvailableVersionsResolver].
  */
 public fun AvailableVersionsResolver(
-    httpClient: HttpClient = HttpClient {
+    ioDispatcher: CoroutineDispatcher = IODispatcher,
+): AvailableVersionsResolver = DefaultAvailableVersionsResolver(
+    ioDispatcher = ioDispatcher,
+    manageHttpClient = true,
+)
+
+internal class DefaultAvailableVersionsResolver(
+    private val httpClient: HttpClient = HttpClient {
         install(ContentNegotiation) {
             serialization(ContentType.Any, DefaultXml)
         }
@@ -81,15 +88,6 @@ public fun AvailableVersionsResolver(
             socketTimeoutMillis = 10_000
         }
     },
-    ioDispatcher: CoroutineDispatcher = IODispatcher,
-): AvailableVersionsResolver = DefaultAvailableVersionsResolver(
-    httpClient = httpClient,
-    ioDispatcher = ioDispatcher,
-    manageHttpClient = true,
-)
-
-internal class DefaultAvailableVersionsResolver(
-    private val httpClient: HttpClient,
     private val ioDispatcher: CoroutineDispatcher,
     private val manageHttpClient: Boolean = false,
 ) : AvailableVersionsResolver {

@@ -1166,8 +1166,8 @@ public abstract interface class com/deezer/caupain/resolver/AvailableVersionsRes
 }
 
 public final class com/deezer/caupain/resolver/AvailableVersionsResolverKt {
-	public static final fun AvailableVersionsResolver (Lio/ktor/client/HttpClient;Lkotlinx/coroutines/CoroutineDispatcher;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
-	public static synthetic fun AvailableVersionsResolver$default (Lio/ktor/client/HttpClient;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
+	public static final fun AvailableVersionsResolver (Lkotlinx/coroutines/CoroutineDispatcher;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
+	public static synthetic fun AvailableVersionsResolver$default (Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
 }
 
 public final class com/deezer/caupain/resolver/DependencyNotFoundException : java/lang/Exception {

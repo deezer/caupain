@@ -105,7 +105,7 @@ class AvailableVersionsResolverTest {
                 serialization(ContentType.Any, DefaultXml)
             }
         }
-        resolver = AvailableVersionsResolver(
+        resolver = DefaultAvailableVersionsResolver(
             httpClient = httpClient,
             ioDispatcher = testDispatcher
         )
