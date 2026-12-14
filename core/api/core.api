@@ -557,6 +557,18 @@ public final class com/deezer/caupain/model/GradleDependencyVersion$Range$Bound 
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/deezer/caupain/model/GradleDependencyVersion$RangeUnion : com/deezer/caupain/model/GradleDependencyVersion {
+	public fun <init> (Ljava/lang/String;)V
+	public fun contains (Lcom/deezer/caupain/model/GradleDependencyVersion$Static;)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRanges ()Ljava/util/List;
+	public fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isStatic ()Z
+	public fun isUpdate (Lcom/deezer/caupain/model/GradleDependencyVersion$Static;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/deezer/caupain/model/GradleDependencyVersion$Snapshot : com/deezer/caupain/model/GradleDependencyVersion$Static {
 	public fun <init> (Ljava/lang/String;)V
 	public fun compareTo (Lcom/deezer/caupain/model/GradleDependencyVersion$Static;)I

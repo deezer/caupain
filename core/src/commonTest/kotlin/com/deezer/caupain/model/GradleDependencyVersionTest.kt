@@ -141,6 +141,45 @@ class GradleDependencyVersionTest {
             isLowerBoundExclusive = false,
             isUpperBoundExclusive = true
         )
+        assertIs<GradleDependencyVersion.Unknown>(
+            GradleDependencyVersion("[1.+,2.+)")
+        )
+        assertIs<GradleDependencyVersion.Unknown>(
+            GradleDependencyVersion("[1,2],[3)")
+        )
+    }
+
+    @Test
+    fun testRangeUnionParsing() {
+        fun v(text: String) = GradleDependencyVersion(text) as GradleDependencyVersion.Static
+
+        val union = GradleDependencyVersion("(,1.0],[1.2,)")
+        assertIs<GradleDependencyVersion.RangeUnion>(union)
+        assertEquals(2, union.ranges.size)
+        assertTrue(v("0.5") in union)
+        assertTrue(v("1.0") in union)
+        assertFalse(v("1.1") in union)
+        assertTrue(v("1.2") in union)
+        assertTrue(v("2.0") in union)
+        assertFalse(union.isUpdate(v("1.1")))
+        assertFalse(union.isUpdate(v("3.0")))
+
+        val hole = GradleDependencyVersion("(,1.1),(1.1,)")
+        assertIs<GradleDependencyVersion.RangeUnion>(hole)
+        assertTrue(v("1.0") in hole)
+        assertFalse(v("1.1") in hole)
+        assertTrue(v("1.2") in hole)
+        assertFalse(hole.isUpdate(v("1.1")))
+
+        val bounded = GradleDependencyVersion("[1,2], [3,4)")
+        assertIs<GradleDependencyVersion.RangeUnion>(bounded)
+        assertTrue(v("1.5") in bounded)
+        assertFalse(v("2.5") in bounded)
+        assertTrue(v("3.5") in bounded)
+        assertFalse(v("4") in bounded)
+        assertFalse(bounded.isUpdate(v("2.5")))
+        assertTrue(bounded.isUpdate(v("4")))
+        assertTrue(bounded.isUpdate(v("5")))
     }
 
     @Test

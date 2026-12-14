@@ -27,6 +27,7 @@ package com.deezer.caupain.model
 import com.deezer.caupain.model.GradleDependencyVersion.Exact
 import com.deezer.caupain.model.GradleDependencyVersion.Prefix
 import com.deezer.caupain.model.GradleDependencyVersion.Range
+import com.deezer.caupain.model.GradleDependencyVersion.RangeUnion
 import com.deezer.caupain.model.GradleDependencyVersion.Snapshot
 import com.deezer.caupain.model.GradleDependencyVersion.Unknown
 import dev.drewhamilton.poko.Poko
@@ -246,7 +247,7 @@ public sealed interface GradleDependencyVersion {
 
         init {
             require(text.length > 2 && text.first() in LOWER_BOUND_MARKERS && text.last() in UPPER_BOUND_MARKERS) {
-                "Wrong format for range $text"
+                "$RANGE_ERROR_PREFIX $text"
             }
             val isLowerBoundExclusive = text.first() in EXCLUSIVE_LOWER_BOUND_MARKERS
             val isUpperBoundExclusive = text.last() in EXCLUSIVE_UPPER_BOUND_MARKERS
@@ -254,17 +255,28 @@ public sealed interface GradleDependencyVersion {
                 .substring(1, text.lastIndex)
                 .split(',')
                 .map { it.trim() }
+            require(parts.size == 2) {
+                "$RANGE_ERROR_PREFIX $text"
+            }
             val lowerBoundText = parts.getOrNull(0)
             lowerBound = if (lowerBoundText.isNullOrBlank()) {
                 null
             } else {
-                Bound(GradleDependencyVersion(lowerBoundText) as Static, isLowerBoundExclusive)
+                val lowerBoundVersion = GradleDependencyVersion(lowerBoundText)
+                require(lowerBoundVersion is Static) {
+                    "Only static versions can be used for range, which $lowerBoundText is not"
+                }
+                Bound(lowerBoundVersion, isLowerBoundExclusive)
             }
             val upperBoundText = parts.getOrNull(1)
             upperBound = if (upperBoundText.isNullOrBlank()) {
                 null
             } else {
-                Bound(GradleDependencyVersion(upperBoundText) as Static, isUpperBoundExclusive)
+                val upperBoundVersion = GradleDependencyVersion(upperBoundText)
+                require(upperBoundVersion is Static) {
+                    "Only static versions can be used for range, which $upperBoundText is not"
+                }
+                Bound(upperBoundVersion, isUpperBoundExclusive)
             }
         }
 
@@ -335,7 +347,62 @@ public sealed interface GradleDependencyVersion {
             val UPPER_BOUND_MARKERS = charArrayOf(']', ')', '[')
             private val EXCLUSIVE_UPPER_BOUND_MARKERS = charArrayOf(')', '[')
             private val EXCLUSIVE_LOWER_BOUND_MARKERS = charArrayOf('(', ']')
+            const val RANGE_ERROR_PREFIX = "Wrong format for range"
+
+            /**
+             * Splits a text containing one or several comma-separated ranges (like
+             * `(,1.0],[1.2,)`) into the text of each individual range. Since each range contains
+             * exactly one comma, the commas are alternately inside a range and between two ranges.
+             */
+            fun splitRanges(text: String): List<String> {
+                val parts = text.split(',').map { it.trim() }
+                require(parts.size % 2 == 0) {
+                    "Wrong format for range $text"
+                }
+                return parts.chunked(2) { (lower, upper) -> "$lower,$upper" }
+            }
         }
+    }
+
+    /**
+     * Union of several version ranges, like `(,1.0],[1.2,)` or `(,1.1),(1.1,)`. A version is
+     * contained in the union if it is contained in at least one of its ranges. See the
+     * [Maven documentation](https://maven.apache.org/pom.html#dependency-version-requirement-specification).
+     */
+    @Poko
+    public class RangeUnion(override val text: String) : GradleDependencyVersion {
+
+        override val isStatic: Boolean
+            get() = false
+
+        /**
+         * The ranges composing this union.
+         */
+        public val ranges: List<Range> = Range.splitRanges(text).map(::Range)
+
+        init {
+            require(ranges.size > 1) {
+                "Wrong format for range union $text"
+            }
+        }
+
+        override fun contains(version: Static): Boolean = ranges.any { version in it }
+
+        override fun isUpdate(version: Static): Boolean {
+            if (version in this) return false
+            // A version is an update only if it is above all ranges, so we only need to look at
+            // the range with the highest upper bound. A range without an upper bound accepts
+            // everything above its lower bound, so there is nothing above it.
+            if (ranges.any { it.upperBound == null }) return false
+            val highestRange = ranges.maxWith(
+                compareBy<Range> { requireNotNull(it.upperBound).value }
+                    // For the same upper bound, the inclusive one is the highest
+                    .thenBy { !requireNotNull(it.upperBound).isExclusive }
+            )
+            return highestRange.isUpdate(version)
+        }
+
+        override fun toString(): String = text
     }
 
     /**
@@ -460,7 +527,8 @@ public fun GradleDependencyVersion(versionText: String): GradleDependencyVersion
 
         trimmedText.length > 2
                 && trimmedText.first() in Range.LOWER_BOUND_MARKERS
-                && trimmedText.last() in Range.UPPER_BOUND_MARKERS -> Range(trimmedText)
+                && trimmedText.last() in Range.UPPER_BOUND_MARKERS ->
+            if (Range.splitRanges(trimmedText).size > 1) RangeUnion(trimmedText) else Range(trimmedText)
 
         trimmedText.last() == '+' -> Prefix(trimmedText)
 
