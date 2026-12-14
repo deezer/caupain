@@ -1269,6 +1269,10 @@ final class com.deezer.caupain.resolver/AvailableVersions { // com.deezer.caupai
     final fun toString(): kotlin/String // com.deezer.caupain.resolver/AvailableVersions.toString|toString(){}[0]
 }
 
+final class com.deezer.caupain.resolver/DependencyNotFoundException : kotlin/Exception { // com.deezer.caupain.resolver/DependencyNotFoundException|null[0]
+    constructor <init>(com.deezer.caupain.model/Dependency, com.deezer.caupain.model/Repository, kotlin/Throwable?) // com.deezer.caupain.resolver/DependencyNotFoundException.<init>|<init>(com.deezer.caupain.model.Dependency;com.deezer.caupain.model.Repository;kotlin.Throwable?){}[0]
+}
+
 final class com.deezer.caupain.resolver/DependencyRequest { // com.deezer.caupain.resolver/DependencyRequest|null[0]
     constructor <init>(com.deezer.caupain.model/Dependency, com.deezer.caupain.model/Repository) // com.deezer.caupain.resolver/DependencyRequest.<init>|<init>(com.deezer.caupain.model.Dependency;com.deezer.caupain.model.Repository){}[0]
 

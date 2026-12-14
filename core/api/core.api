@@ -1170,6 +1170,10 @@ public final class com/deezer/caupain/resolver/AvailableVersionsResolverKt {
 	public static synthetic fun AvailableVersionsResolver$default (Lio/ktor/client/HttpClient;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
 }
 
+public final class com/deezer/caupain/resolver/DependencyNotFoundException : java/lang/Exception {
+	public fun <init> (Lcom/deezer/caupain/model/Dependency;Lcom/deezer/caupain/model/Repository;Ljava/lang/Throwable;)V
+}
+
 public final class com/deezer/caupain/resolver/DependencyRequest {
 	public fun <init> (Lcom/deezer/caupain/model/Dependency;Lcom/deezer/caupain/model/Repository;)V
 	public fun equals (Ljava/lang/Object;)Z
