@@ -676,6 +676,23 @@ sealed interface com.deezer.caupain.model/GradleDependencyVersion { // com.deeze
         }
     }
 
+    final class RangeUnion : com.deezer.caupain.model/GradleDependencyVersion { // com.deezer.caupain.model/GradleDependencyVersion.RangeUnion|null[0]
+        constructor <init>(kotlin/String) // com.deezer.caupain.model/GradleDependencyVersion.RangeUnion.<init>|<init>(kotlin.String){}[0]
+
+        final val isStatic // com.deezer.caupain.model/GradleDependencyVersion.RangeUnion.isStatic|{}isStatic[0]
+            final fun <get-isStatic>(): kotlin/Boolean // com.deezer.caupain.model/GradleDependencyVersion.RangeUnion.isStatic.<get-isStatic>|<get-isStatic>(){}[0]
+        final val ranges // com.deezer.caupain.model/GradleDependencyVersion.RangeUnion.ranges|{}ranges[0]
+            final fun <get-ranges>(): kotlin.collections/List<com.deezer.caupain.model/GradleDependencyVersion.Range> // com.deezer.caupain.model/GradleDependencyVersion.RangeUnion.ranges.<get-ranges>|<get-ranges>(){}[0]
+        final val text // com.deezer.caupain.model/GradleDependencyVersion.RangeUnion.text|{}text[0]
+            final fun <get-text>(): kotlin/String // com.deezer.caupain.model/GradleDependencyVersion.RangeUnion.text.<get-text>|<get-text>(){}[0]
+
+        final fun contains(com.deezer.caupain.model/GradleDependencyVersion.Static): kotlin/Boolean // com.deezer.caupain.model/GradleDependencyVersion.RangeUnion.contains|contains(com.deezer.caupain.model.GradleDependencyVersion.Static){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.deezer.caupain.model/GradleDependencyVersion.RangeUnion.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.deezer.caupain.model/GradleDependencyVersion.RangeUnion.hashCode|hashCode(){}[0]
+        final fun isUpdate(com.deezer.caupain.model/GradleDependencyVersion.Static): kotlin/Boolean // com.deezer.caupain.model/GradleDependencyVersion.RangeUnion.isUpdate|isUpdate(com.deezer.caupain.model.GradleDependencyVersion.Static){}[0]
+        final fun toString(): kotlin/String // com.deezer.caupain.model/GradleDependencyVersion.RangeUnion.toString|toString(){}[0]
+    }
+
     final class Snapshot : com.deezer.caupain.model/GradleDependencyVersion.Static { // com.deezer.caupain.model/GradleDependencyVersion.Snapshot|null[0]
         constructor <init>(kotlin/String) // com.deezer.caupain.model/GradleDependencyVersion.Snapshot.<init>|<init>(kotlin.String){}[0]
 
