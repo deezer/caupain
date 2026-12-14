@@ -3,14 +3,18 @@
 ## Unreleased
 
 ### Added
+- PowerShell completion (#106)
+- Expose version catalog parser and available versions resolver from core for external consumers (#107)
 
 ### Changed
+- ZSH completion now uses native ZSH functions 
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+- Linux ARM artifact is now present in the release links
 
 ### Security
 
