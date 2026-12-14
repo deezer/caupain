@@ -32,6 +32,7 @@ import com.deezer.caupain.model.GradleDependencyVersion.Snapshot
 import com.deezer.caupain.model.GradleDependencyVersion.Unknown
 import dev.drewhamilton.poko.Poko
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
@@ -375,7 +376,7 @@ public sealed interface GradleDependencyVersion {
                         result += part
                         i++
                     } else {
-                        require(i + 1 < parts.size) { "Wrong format for range $text" }
+                        require(i + 1 < parts.size) { "$RANGE_ERROR_PREFIX $text" }
                         result += "$part,${parts[i + 1]}"
                         i += 2
                     }
@@ -403,7 +404,7 @@ public sealed interface GradleDependencyVersion {
 
         init {
             require(ranges.size > 1) {
-                "Wrong format for range union $text"
+                "${Range.RANGE_ERROR_PREFIX} union $text"
             }
         }
 
@@ -536,14 +537,6 @@ private val SEPARATORS = charArrayOf('.', '-', '_', '+')
 private const val SNAPSHOT_SUFFIX = "-SNAPSHOT"
 
 private fun parseRange(text: String): GradleDependencyVersion {
-    // A hard requirement like [1.0] is just a specific version
-    if (text.first() == '[' && text.last() == ']' && ',' !in text) {
-        val hardVersion = GradleDependencyVersion(text.substring(1, text.lastIndex).trim())
-        require(hardVersion is GradleDependencyVersion.Static) {
-            "Hard version in range can only be exact or snapshot"
-        }
-        return hardVersion
-    }
     return if (Range.splitRanges(text).size > 1) RangeUnion(text) else Range(text)
 }
 
@@ -597,7 +590,9 @@ internal class GradleDependencyVersionStaticSerializer :
         PrimitiveSerialDescriptor("GradleDependencyVersion.Static", PrimitiveKind.STRING)
 
     override fun deserialize(decoder: Decoder): GradleDependencyVersion.Static {
-        return GradleDependencyVersion(decoder.decodeString()) as GradleDependencyVersion.Static
+        val text = decoder.decodeString()
+        return GradleDependencyVersion(text) as? GradleDependencyVersion.Static
+            ?: throw SerializationException("Version $text is not a static version")
     }
 
     override fun serialize(encoder: Encoder, value: GradleDependencyVersion.Static) {

@@ -183,9 +183,16 @@ class GradleDependencyVersionTest {
 
     @Test
     fun testHardRange() {
-        assertEquals("1.0".toStaticVersion(), GradleDependencyVersion("[1.0]"))
-        assertEquals("1.0".toStaticVersion(), GradleDependencyVersion("[ 1.0 ]"))
-        assertIs<GradleDependencyVersion.Snapshot>(GradleDependencyVersion("[1.0-SNAPSHOT]"))
+        val hard = GradleDependencyVersion("[1.0]")
+        assertIs<GradleDependencyVersion.Range>(hard)
+        assertFalse(hard.isStatic)
+        assertEquals("[1.0]", hard.text)
+        assertTrue("1.0".toStaticVersion() in hard)
+        assertFalse("1.1".toStaticVersion() in hard)
+        assertFalse(hard.isUpdate("0.9".toStaticVersion()))
+        assertTrue(hard.isUpdate("1.1".toStaticVersion()))
+        assertIs<GradleDependencyVersion.Range>(GradleDependencyVersion("[ 1.0 ]"))
+        assertIs<GradleDependencyVersion.Range>(GradleDependencyVersion("[1.0-SNAPSHOT]"))
         assertIs<GradleDependencyVersion.Unknown>(GradleDependencyVersion("[1.+]"))
 
         val union = GradleDependencyVersion("[1.0],[2.0,)")
