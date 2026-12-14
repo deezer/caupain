@@ -25,7 +25,9 @@
 
 package com.deezer.caupain.resolver
 
+import com.deezer.caupain.internal.HttpException
 import com.deezer.caupain.internal.IODispatcher
+import com.deezer.caupain.internal.mapError
 import com.deezer.caupain.internal.processRequest
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
@@ -42,6 +44,7 @@ import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.appendPathSegments
 import io.ktor.serialization.kotlinx.serialization
 import kotlinx.coroutines.CoroutineDispatcher
@@ -112,6 +115,17 @@ internal class DefaultAvailableVersionsResolver(
                         release = versioning.release,
                     )
                 }
+                .mapError { error ->
+                    if (error is HttpException && error.status == HttpStatusCode.NotFound) {
+                        DependencyNotFoundException(
+                            dependency = request.dependency,
+                            repository = request.repository,
+                            cause = error,
+                        )
+                    } else {
+                        error
+                    }
+                }
         }
     }
 
@@ -141,3 +155,18 @@ public class AvailableVersions(
 
 private class InvalidDependencyException(group: String?, name: String?) :
     Exception("Invalid dependency $group:$name")
+
+/**
+ * Exception thrown when a [dependency] cannot be found in a [repository] (meaning it returns an
+ * HTTP 404 error)
+ */
+public class DependencyNotFoundException(
+    dependency: Dependency,
+    repository: Repository,
+    cause: Throwable?,
+) : Exception(
+    /* message */
+    "Dependency ${dependency.moduleId} not found in repository with url ${repository.url}",
+    /* cause */
+    cause,
+)

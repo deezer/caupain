@@ -84,7 +84,7 @@ internal suspend inline fun <reified T, R> HttpClient.processRequest(
     }
 }
 
-internal class HttpException(status: HttpStatusCode) : Exception("HTTP exception with status $status")
+internal class HttpException(val status: HttpStatusCode) : Exception("HTTP exception with status $status")
 
 // We do not use it as a scope, but HttpClient does implement scope
 @Suppress("SuspendFunWithCoroutineScopeReceiver")
