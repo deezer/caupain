@@ -1151,6 +1151,34 @@ public final class com/deezer/caupain/policies/StabilityLevelPolicy : com/deezer
 	public fun select (Lcom/deezer/caupain/model/Dependency;Lcom/deezer/caupain/model/versionCatalog/Version$Resolved;Lcom/deezer/caupain/model/GradleDependencyVersion$Static;)Z
 }
 
+public final class com/deezer/caupain/resolver/AvailableVersions {
+	public fun <init> (Ljava/util/List;Lcom/deezer/caupain/model/GradleDependencyVersion;Lcom/deezer/caupain/model/GradleDependencyVersion;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLatest ()Lcom/deezer/caupain/model/GradleDependencyVersion;
+	public final fun getRelease ()Lcom/deezer/caupain/model/GradleDependencyVersion;
+	public final fun getVersions ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/deezer/caupain/resolver/AvailableVersionsResolver {
+	public abstract fun getAvailableVersions-gIAlu-s (Lcom/deezer/caupain/resolver/DependencyRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/deezer/caupain/resolver/AvailableVersionsResolverKt {
+	public static final fun AvailableVersionsResolver (Lio/ktor/client/HttpClient;Lkotlinx/coroutines/CoroutineDispatcher;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
+	public static synthetic fun AvailableVersionsResolver$default (Lio/ktor/client/HttpClient;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
+}
+
+public final class com/deezer/caupain/resolver/DependencyRequest {
+	public fun <init> (Lcom/deezer/caupain/model/Dependency;Lcom/deezer/caupain/model/Repository;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDependency ()Lcom/deezer/caupain/model/Dependency;
+	public final fun getRepository ()Lcom/deezer/caupain/model/Repository;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class com/deezer/caupain/resolver/SelfUpdateResolver {
 	public abstract fun resolveSelfUpdate (Lcom/deezer/caupain/DependencyUpdateChecker;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -1194,5 +1222,23 @@ public final class com/deezer/caupain/resolver/UpdatedVersionResolver$Result$Upd
 	public final fun getUpdatedVersion ()Lcom/deezer/caupain/model/GradleDependencyVersion$Static;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/deezer/caupain/versionCatalog/VersionCatalogParseResult {
+	public fun <init> (Lcom/deezer/caupain/model/versionCatalog/VersionCatalog;Lcom/deezer/caupain/model/VersionCatalogInfo;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInfo ()Lcom/deezer/caupain/model/VersionCatalogInfo;
+	public final fun getVersionCatalog ()Lcom/deezer/caupain/model/versionCatalog/VersionCatalog;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/deezer/caupain/versionCatalog/VersionCatalogParser {
+	public abstract fun parse (Lokio/Path;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/deezer/caupain/versionCatalog/VersionCatalogParserKt {
+	public static final fun VersionCatalogParser (Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;)Lcom/deezer/caupain/versionCatalog/VersionCatalogParser;
+	public static synthetic fun VersionCatalogParser$default (Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lcom/deezer/caupain/versionCatalog/VersionCatalogParser;
 }
 

@@ -40,6 +40,8 @@ import com.deezer.caupain.model.versionCatalog.Version
 import com.deezer.caupain.model.versionCatalog.VersionCatalog
 import com.deezer.caupain.serialization.DefaultJson
 import com.deezer.caupain.serialization.xml.DefaultXml
+import com.deezer.caupain.versionCatalog.VersionCatalogParseResult
+import com.deezer.caupain.versionCatalog.VersionCatalogParser
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -217,7 +219,7 @@ class PluginTest {
         private val BASE_REPOSITORY = Repository(BASE_URL.toString())
 
         private object FixedVersionCatalogParser : VersionCatalogParser {
-            override suspend fun parseDependencyInfo(versionCatalogPath: Path) =
+            override suspend fun parse(versionCatalogPath: Path) =
                 VersionCatalogParseResult(VERSION_CATALOG, VersionCatalogInfo())
         }
 

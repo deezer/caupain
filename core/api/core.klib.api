@@ -136,6 +136,10 @@ abstract interface com.deezer.caupain.model/Repository : com.deezer.caupain/Seri
     abstract fun contains(com.deezer.caupain.model/Dependency): kotlin/Boolean // com.deezer.caupain.model/Repository.contains|contains(com.deezer.caupain.model.Dependency){}[0]
 }
 
+abstract interface com.deezer.caupain.resolver/AvailableVersionsResolver { // com.deezer.caupain.resolver/AvailableVersionsResolver|null[0]
+    abstract suspend fun getAvailableVersions(com.deezer.caupain.resolver/DependencyRequest): kotlin/Result<com.deezer.caupain.resolver/AvailableVersions> // com.deezer.caupain.resolver/AvailableVersionsResolver.getAvailableVersions|getAvailableVersions(com.deezer.caupain.resolver.DependencyRequest){}[0]
+}
+
 abstract interface com.deezer.caupain.resolver/SelfUpdateResolver { // com.deezer.caupain.resolver/SelfUpdateResolver|null[0]
     abstract suspend fun resolveSelfUpdate(com.deezer.caupain/DependencyUpdateChecker, kotlin.collections/List<com.deezer.caupain.model.versionCatalog/VersionCatalog>): com.deezer.caupain.model/SelfUpdateInfo? // com.deezer.caupain.resolver/SelfUpdateResolver.resolveSelfUpdate|resolveSelfUpdate(com.deezer.caupain.DependencyUpdateChecker;kotlin.collections.List<com.deezer.caupain.model.versionCatalog.VersionCatalog>){}[0]
 }
@@ -183,6 +187,10 @@ abstract interface com.deezer.caupain.resolver/UpdatedVersionResolver { // com.d
             final fun toString(): kotlin/String // com.deezer.caupain.resolver/UpdatedVersionResolver.Result.Ignored.toString|toString(){}[0]
         }
     }
+}
+
+abstract interface com.deezer.caupain.versionCatalog/VersionCatalogParser { // com.deezer.caupain.versionCatalog/VersionCatalogParser|null[0]
+    abstract suspend fun parse(okio/Path): com.deezer.caupain.versionCatalog/VersionCatalogParseResult // com.deezer.caupain.versionCatalog/VersionCatalogParser.parse|parse(okio.Path){}[0]
 }
 
 abstract interface com.deezer.caupain/DependencyUpdateChecker { // com.deezer.caupain/DependencyUpdateChecker|null[0]
@@ -1246,6 +1254,47 @@ final class com.deezer.caupain.model/VersionCatalogInfo { // com.deezer.caupain.
     }
 }
 
+final class com.deezer.caupain.resolver/AvailableVersions { // com.deezer.caupain.resolver/AvailableVersions|null[0]
+    constructor <init>(kotlin.collections/List<com.deezer.caupain.model/GradleDependencyVersion>, com.deezer.caupain.model/GradleDependencyVersion?, com.deezer.caupain.model/GradleDependencyVersion?) // com.deezer.caupain.resolver/AvailableVersions.<init>|<init>(kotlin.collections.List<com.deezer.caupain.model.GradleDependencyVersion>;com.deezer.caupain.model.GradleDependencyVersion?;com.deezer.caupain.model.GradleDependencyVersion?){}[0]
+
+    final val latest // com.deezer.caupain.resolver/AvailableVersions.latest|{}latest[0]
+        final fun <get-latest>(): com.deezer.caupain.model/GradleDependencyVersion? // com.deezer.caupain.resolver/AvailableVersions.latest.<get-latest>|<get-latest>(){}[0]
+    final val release // com.deezer.caupain.resolver/AvailableVersions.release|{}release[0]
+        final fun <get-release>(): com.deezer.caupain.model/GradleDependencyVersion? // com.deezer.caupain.resolver/AvailableVersions.release.<get-release>|<get-release>(){}[0]
+    final val versions // com.deezer.caupain.resolver/AvailableVersions.versions|{}versions[0]
+        final fun <get-versions>(): kotlin.collections/List<com.deezer.caupain.model/GradleDependencyVersion> // com.deezer.caupain.resolver/AvailableVersions.versions.<get-versions>|<get-versions>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.deezer.caupain.resolver/AvailableVersions.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.deezer.caupain.resolver/AvailableVersions.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.deezer.caupain.resolver/AvailableVersions.toString|toString(){}[0]
+}
+
+final class com.deezer.caupain.resolver/DependencyRequest { // com.deezer.caupain.resolver/DependencyRequest|null[0]
+    constructor <init>(com.deezer.caupain.model/Dependency, com.deezer.caupain.model/Repository) // com.deezer.caupain.resolver/DependencyRequest.<init>|<init>(com.deezer.caupain.model.Dependency;com.deezer.caupain.model.Repository){}[0]
+
+    final val dependency // com.deezer.caupain.resolver/DependencyRequest.dependency|{}dependency[0]
+        final fun <get-dependency>(): com.deezer.caupain.model/Dependency // com.deezer.caupain.resolver/DependencyRequest.dependency.<get-dependency>|<get-dependency>(){}[0]
+    final val repository // com.deezer.caupain.resolver/DependencyRequest.repository|{}repository[0]
+        final fun <get-repository>(): com.deezer.caupain.model/Repository // com.deezer.caupain.resolver/DependencyRequest.repository.<get-repository>|<get-repository>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.deezer.caupain.resolver/DependencyRequest.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.deezer.caupain.resolver/DependencyRequest.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.deezer.caupain.resolver/DependencyRequest.toString|toString(){}[0]
+}
+
+final class com.deezer.caupain.versionCatalog/VersionCatalogParseResult { // com.deezer.caupain.versionCatalog/VersionCatalogParseResult|null[0]
+    constructor <init>(com.deezer.caupain.model.versionCatalog/VersionCatalog, com.deezer.caupain.model/VersionCatalogInfo) // com.deezer.caupain.versionCatalog/VersionCatalogParseResult.<init>|<init>(com.deezer.caupain.model.versionCatalog.VersionCatalog;com.deezer.caupain.model.VersionCatalogInfo){}[0]
+
+    final val info // com.deezer.caupain.versionCatalog/VersionCatalogParseResult.info|{}info[0]
+        final fun <get-info>(): com.deezer.caupain.model/VersionCatalogInfo // com.deezer.caupain.versionCatalog/VersionCatalogParseResult.info.<get-info>|<get-info>(){}[0]
+    final val versionCatalog // com.deezer.caupain.versionCatalog/VersionCatalogParseResult.versionCatalog|{}versionCatalog[0]
+        final fun <get-versionCatalog>(): com.deezer.caupain.model.versionCatalog/VersionCatalog // com.deezer.caupain.versionCatalog/VersionCatalogParseResult.versionCatalog.<get-versionCatalog>|<get-versionCatalog>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.deezer.caupain.versionCatalog/VersionCatalogParseResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.deezer.caupain.versionCatalog/VersionCatalogParseResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.deezer.caupain.versionCatalog/VersionCatalogParseResult.toString|toString(){}[0]
+}
+
 final class com.deezer.caupain/CorruptedCacheException : com.deezer.caupain/CaupainException { // com.deezer.caupain/CorruptedCacheException|null[0]
     constructor <init>(okio/Path, kotlin/Throwable) // com.deezer.caupain/CorruptedCacheException.<init>|<init>(okio.Path;kotlin.Throwable){}[0]
 }
@@ -1318,6 +1367,8 @@ final fun com.deezer.caupain.model/GradleDependencyVersion(kotlin/String): com.d
 final fun com.deezer.caupain.model/Repository(kotlin/String, com.deezer.caupain.model/ComponentFilter? = ...): com.deezer.caupain.model/Repository // com.deezer.caupain.model/Repository|Repository(kotlin.String;com.deezer.caupain.model.ComponentFilter?){}[0]
 final fun com.deezer.caupain.model/Repository(kotlin/String, com.deezer.caupain.model/Credentials?, com.deezer.caupain.model/ComponentFilter? = ...): com.deezer.caupain.model/Repository // com.deezer.caupain.model/Repository|Repository(kotlin.String;com.deezer.caupain.model.Credentials?;com.deezer.caupain.model.ComponentFilter?){}[0]
 final fun com.deezer.caupain.model/Repository(kotlin/String, kotlin/String?, kotlin/String?, com.deezer.caupain.model/ComponentFilter? = ...): com.deezer.caupain.model/Repository // com.deezer.caupain.model/Repository|Repository(kotlin.String;kotlin.String?;kotlin.String?;com.deezer.caupain.model.ComponentFilter?){}[0]
+final fun com.deezer.caupain.resolver/AvailableVersionsResolver(io.ktor.client/HttpClient = ..., kotlinx.coroutines/CoroutineDispatcher = ...): com.deezer.caupain.resolver/AvailableVersionsResolver // com.deezer.caupain.resolver/AvailableVersionsResolver|AvailableVersionsResolver(io.ktor.client.HttpClient;kotlinx.coroutines.CoroutineDispatcher){}[0]
+final fun com.deezer.caupain.versionCatalog/VersionCatalogParser(okio/FileSystem = ..., kotlinx.coroutines/CoroutineDispatcher = ...): com.deezer.caupain.versionCatalog/VersionCatalogParser // com.deezer.caupain.versionCatalog/VersionCatalogParser|VersionCatalogParser(okio.FileSystem;kotlinx.coroutines.CoroutineDispatcher){}[0]
 final fun com.deezer.caupain/DependencyUpdateChecker(com.deezer.caupain.model/Configuration, com.deezer.caupain.model/GradleConfiguration?, com.deezer.caupain.model/Logger = ..., com.deezer.caupain.resolver/SelfUpdateResolver? = ..., okio/FileSystem = ..., kotlinx.coroutines/CoroutineDispatcher = ..., kotlin.collections/List<com.deezer.caupain.model/Policy>? = ...): com.deezer.caupain/DependencyUpdateChecker // com.deezer.caupain/DependencyUpdateChecker|DependencyUpdateChecker(com.deezer.caupain.model.Configuration;com.deezer.caupain.model.GradleConfiguration?;com.deezer.caupain.model.Logger;com.deezer.caupain.resolver.SelfUpdateResolver?;okio.FileSystem;kotlinx.coroutines.CoroutineDispatcher;kotlin.collections.List<com.deezer.caupain.model.Policy>?){}[0]
 final fun com.deezer.caupain/DependencyUpdateChecker(com.deezer.caupain.model/Configuration, kotlin/String?, com.deezer.caupain.model/Logger = ..., com.deezer.caupain.resolver/SelfUpdateResolver? = ..., okio/FileSystem = ..., kotlinx.coroutines/CoroutineDispatcher = ..., kotlin.collections/List<com.deezer.caupain.model/Policy>? = ..., kotlin/String = ...): com.deezer.caupain/DependencyUpdateChecker // com.deezer.caupain/DependencyUpdateChecker|DependencyUpdateChecker(com.deezer.caupain.model.Configuration;kotlin.String?;com.deezer.caupain.model.Logger;com.deezer.caupain.resolver.SelfUpdateResolver?;okio.FileSystem;kotlinx.coroutines.CoroutineDispatcher;kotlin.collections.List<com.deezer.caupain.model.Policy>?;kotlin.String){}[0]
 final fun com.deezer.caupain/DependencyVersionsReplacer(com.deezer.caupain/GradleWrapperVersionReplacer, okio/FileSystem = ..., kotlinx.coroutines/CoroutineDispatcher = ..., kotlinx.coroutines/CoroutineDispatcher = ...): com.deezer.caupain/DependencyVersionsReplacer // com.deezer.caupain/DependencyVersionsReplacer|DependencyVersionsReplacer(com.deezer.caupain.GradleWrapperVersionReplacer;okio.FileSystem;kotlinx.coroutines.CoroutineDispatcher;kotlinx.coroutines.CoroutineDispatcher){}[0]

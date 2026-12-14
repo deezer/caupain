@@ -53,15 +53,18 @@ import com.deezer.caupain.model.maven.MavenInfo
 import com.deezer.caupain.model.versionCatalog.Version
 import com.deezer.caupain.model.versionCatalog.VersionCatalog
 import com.deezer.caupain.policies.FilterPolicy
+import com.deezer.caupain.resolver.DefaultMavenInfoResolver
 import com.deezer.caupain.resolver.DefaultUpdatedVersionResolver
 import com.deezer.caupain.resolver.GithubReleaseNoteResolver
 import com.deezer.caupain.resolver.GradleVersionResolver
-import com.deezer.caupain.resolver.MavenInfoResolver
 import com.deezer.caupain.resolver.SelfUpdateResolver
 import com.deezer.caupain.resolver.UpdatedVersionResolver
 import com.deezer.caupain.serialization.DefaultJson
 import com.deezer.caupain.serialization.DefaultToml
 import com.deezer.caupain.serialization.xml.DefaultXml
+import com.deezer.caupain.versionCatalog.DefaultVersionCatalogParser
+import com.deezer.caupain.versionCatalog.VersionCatalogParseResult
+import com.deezer.caupain.versionCatalog.VersionCatalogParser
 import dev.drewhamilton.poko.Poko
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpRequestRetry
@@ -303,7 +306,7 @@ internal class DefaultDependencyUpdateChecker(
         }
     }
 
-    private val infoResolver = MavenInfoResolver(
+    private val infoResolver = DefaultMavenInfoResolver(
         httpClient = httpClient,
         ioDispatcher = ioDispatcher,
         logger = logger
@@ -362,7 +365,7 @@ internal class DefaultDependencyUpdateChecker(
         logger.info("Parsing version catalogs from $versionCatalogPathStrings")
         progressFlow.value = DependencyUpdateChecker.Progress.Indeterminate(PARSING_TASK)
         val versionCatalogParseResults = versionCatalogPaths
-            .map { versionCatalogParser.parseDependencyInfo(it) }
+            .map { versionCatalogParser.parse(it) }
         val cacheDir = configuration.cacheDir
         if (cacheDir != null && configuration.cleanCache) {
             progressFlow.value = DependencyUpdateChecker.Progress.Indeterminate(CLEANING_CACHE_TASK)

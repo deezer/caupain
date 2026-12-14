@@ -84,7 +84,7 @@ class MavenInfoResolverTest {
             handleRequest(this, requestData)
                 ?: respond("Not found", HttpStatusCode.NotFound)
         }
-        resolver = MavenInfoResolver(
+        resolver = DefaultMavenInfoResolver(
             httpClient = HttpClient(engine) {
                 install(ContentNegotiation) {
                     serialization(ContentType.Any, DefaultXml)
