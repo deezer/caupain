@@ -105,6 +105,7 @@ All inputs are optional.
 | `gradle-wrapper-properties` | Path of the Gradle wrapper properties, used to check for a Gradle update.                                                      | `gradle/wrapper/gradle-wrapper.properties`   |
 | `search-release-notes`      | Search for the release notes of the updated versions on GitHub.                                                                | `false`                                      |
 | `github-token`              | GitHub token used to search release notes.                                                                                     | The token of the workflow                    |
+| `download-token`            | github.com token used to download Caupain. See [GitHub Enterprise Server](#github-enterprise-server).                          | The token of the workflow                    |
 | `verify-existence`          | Verify that the `.pom` file exists before accepting a version update. This can slow down the check.                            | `false`                                      |
 | `report-up-to-date`         | Include the dependencies that are already up to date in the reports.                                                           | `false`                                      |
 | `cache-dir`                 | Directory of the HTTP cache.                                                                                                   | `caupain-cache` in the runner temp directory |
@@ -188,6 +189,26 @@ the default token of your workflow cannot.
 - The bundle has no build attestation, since it is not built by the release workflow. This is not
 checked when `bundle-path` is used, so only use bundles of changes you trust.
 - Artifacts expire after the retention period of the repository.
+
+## GitHub Enterprise Server
+
+On GitHub Enterprise Server (GHES), the action can be used from github.com through
+[GitHub Connect](https://docs.github.com/en/enterprise-server/admin/managing-github-actions-for-your-enterprise/managing-access-to-actions-from-githubcom/enabling-automatic-access-to-githubcom-actions-using-github-connect).
+Caupain is always downloaded from github.com, so the token of the workflow, which belongs to your
+instance, is rejected. Provide a github.com token (for example a fine-grained token with public
+repository read access, stored in a secret) with `download-token`:
+
+```yaml
+      - uses: deezer/caupain/github-action@v1
+        with:
+          download-token: ${{ secrets.GITHUB_COM_TOKEN }}
+```
+
+If you search release notes, the token of the workflow is not valid on github.com either, so also
+set `github-token`. A `GH_HOST` variable set on the runner is ignored when downloading Caupain.
+
+If an organization named `deezer` exists on your instance, `deezer/caupain/github-action` is
+resolved there first, and the action must be available in that organization.
 
 ## Differences with the command line tool
 

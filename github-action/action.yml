@@ -40,6 +40,12 @@ inputs:
       GitHub token used to search release notes. Defaults to the token of the workflow, unless
       the configuration file specifies one.
     required: false
+  download-token:
+    description: >-
+      github.com token used to download Caupain from its releases. Only needed on GitHub Enterprise
+      Server, where the token of the workflow is not valid on github.com. Defaults to the token of
+      the workflow.
+    required: false
   verify-existence:
     description: >-
       Verify that the .pom file exists before accepting a version update. This can slow down the
@@ -115,7 +121,9 @@ runs:
         CAUPAIN_ACTION_REPOSITORY: ${{ github.action_repository }}
         CAUPAIN_VERSION: ${{ inputs.version }}
         CAUPAIN_BUNDLE_PATH: ${{ inputs.bundle-path }}
-        GH_TOKEN: ${{ github.token }}
+        # Caupain is always downloaded from github.com, even when running on GitHub Enterprise Server
+        GH_TOKEN: ${{ inputs.download-token || github.token }}
+        GH_HOST: github.com
 
     - name: Check dependency updates
       id: caupain
