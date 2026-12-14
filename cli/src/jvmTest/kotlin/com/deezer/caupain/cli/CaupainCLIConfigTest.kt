@@ -45,6 +45,7 @@ import com.github.ajalt.clikt.command.test
 import com.google.testing.junit.testparameterinjector.TestParameter
 import com.google.testing.junit.testparameterinjector.TestParameterInjector
 import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -99,7 +100,7 @@ class CaupainCLIConfigTest {
         fileSystem.write(configurationPath) { writeUtf8("") }
         fileSystem.createDirectories(mockPolicyPluginDir)
         fileSystem.createDirectories(cacheDir)
-        checker = mock {
+        checker = mock(MockMode.autoUnit) {
             every { progress } returns mockProgressFlow
         }
         replacer = mock(MockMode.autoUnit)

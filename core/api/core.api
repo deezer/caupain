@@ -7,7 +7,7 @@ public final class com/deezer/caupain/CorruptedCacheException : com/deezer/caupa
 	public fun <init> (Lokio/Path;Ljava/lang/Throwable;)V
 }
 
-public abstract interface class com/deezer/caupain/DependencyUpdateChecker {
+public abstract interface class com/deezer/caupain/DependencyUpdateChecker : java/lang/AutoCloseable {
 	public static final field Companion Lcom/deezer/caupain/DependencyUpdateChecker$Companion;
 	public abstract fun checkForUpdates (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getHttpClient ()Lio/ktor/client/HttpClient;
@@ -1173,13 +1173,17 @@ public final class com/deezer/caupain/resolver/AvailableVersions {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface class com/deezer/caupain/resolver/AvailableVersionsResolver {
+public abstract interface class com/deezer/caupain/resolver/AvailableVersionsResolver : java/lang/AutoCloseable {
 	public abstract fun getAvailableVersions-gIAlu-s (Lcom/deezer/caupain/resolver/DependencyRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/deezer/caupain/resolver/AvailableVersionsResolverKt {
-	public static final fun AvailableVersionsResolver (Lio/ktor/client/HttpClient;Lkotlinx/coroutines/CoroutineDispatcher;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
-	public static synthetic fun AvailableVersionsResolver$default (Lio/ktor/client/HttpClient;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
+	public static final fun AvailableVersionsResolver (Lkotlinx/coroutines/CoroutineDispatcher;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
+	public static synthetic fun AvailableVersionsResolver$default (Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
+}
+
+public final class com/deezer/caupain/resolver/DependencyNotFoundException : java/lang/Exception {
+	public fun <init> (Lcom/deezer/caupain/model/Dependency;Lcom/deezer/caupain/model/Repository;Ljava/lang/Throwable;)V
 }
 
 public final class com/deezer/caupain/resolver/DependencyRequest {

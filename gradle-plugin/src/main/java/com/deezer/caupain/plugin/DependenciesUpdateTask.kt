@@ -278,8 +278,42 @@ open class DependenciesUpdateTask @Inject constructor(
             }
             if (customFormatter.isPresent) add(customFormatter.get())
         }
-        val wrapperExecutor = WrapperExecutor.forProjectDirectory(rootProjectDir.asFile)
-        val checker = DependencyUpdateChecker(
+        createChecker(
+            configuration = configuration,
+            policies = policies,
+            wrapperExecutor = WrapperExecutor.forProjectDirectory(rootProjectDir.asFile)
+        ).use { checker ->
+            val updates = runBlocking {
+                val updates = checker.checkForUpdates()
+                for (formatter in formatters) {
+                    formatter.format(
+                        Input(
+                            updateResult = updates,
+                            showVersionReferences = showVersionReferences.get()
+                        )
+                    )
+                }
+                updates
+            }
+            replacerInputFile
+                .get()
+                .asFile
+                .outputStream()
+                .use { os ->
+                    DefaultJson.encodeToStream(
+                        value = DependencyVersionsReplacer.Input(updates),
+                        stream = os
+                    )
+                }
+        }
+    }
+
+    private fun createChecker(
+        configuration: Configuration,
+        policies: List<com.deezer.caupain.model.Policy>,
+        wrapperExecutor: WrapperExecutor,
+    ): DependencyUpdateChecker {
+        return DependencyUpdateChecker(
             configuration = configuration,
             logger = LoggerAdapter(logger),
             selfUpdateResolver = if (doNotCheckSelfUpdates.get()) {
@@ -300,28 +334,6 @@ open class DependenciesUpdateTask @Inject constructor(
                 null
             }
         )
-        val updates = runBlocking {
-            val updates = checker.checkForUpdates()
-            for (formatter in formatters) {
-                formatter.format(
-                    Input(
-                        updateResult = updates,
-                        showVersionReferences = showVersionReferences.get()
-                    )
-                )
-            }
-            updates
-        }
-        replacerInputFile
-            .get()
-            .asFile
-            .outputStream()
-            .use { os ->
-                DefaultJson.encodeToStream(
-                    value = DependencyVersionsReplacer.Input(updates),
-                    stream = os
-                )
-            }
     }
 
     /**

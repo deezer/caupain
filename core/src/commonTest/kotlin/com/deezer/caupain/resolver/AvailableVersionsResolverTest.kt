@@ -94,6 +94,9 @@ class AvailableVersionsResolverTest {
                     headers = headersOf(HttpHeaders.ContentType, "application/xml")
                 )
 
+                "/org/example/error/maven-metadata.xml" ->
+                    respond("Error", HttpStatusCode.InternalServerError)
+
                 else -> respond("Not found", HttpStatusCode.NotFound)
             }
         }
@@ -102,7 +105,7 @@ class AvailableVersionsResolverTest {
                 serialization(ContentType.Any, DefaultXml)
             }
         }
-        resolver = AvailableVersionsResolver(
+        resolver = DefaultAvailableVersionsResolver(
             httpClient = httpClient,
             ioDispatcher = testDispatcher
         )
@@ -163,7 +166,25 @@ class AvailableVersionsResolverTest {
             )
         )
         assertTrue(result.isFailure)
-        assertIs<HttpException>(result.exceptionOrNull())
+        assertIs<DependencyNotFoundException>(result.exceptionOrNull())
+    }
+
+    @Test
+    fun testError() = runTest(testDispatcher) {
+        val result = resolver.getAvailableVersions(
+            DependencyRequest(
+                dependency = Dependency.Library(
+                    module = "org.example:error",
+                    version = Version.Simple(GradleDependencyVersion("1.0"))
+                ),
+                repository = REPOSITORY
+            )
+        )
+        assertTrue(result.isFailure)
+        assertEquals(
+            expected = HttpStatusCode.InternalServerError,
+            actual = assertIs<HttpException>(result.exceptionOrNull()).status,
+        )
     }
 
     @Test

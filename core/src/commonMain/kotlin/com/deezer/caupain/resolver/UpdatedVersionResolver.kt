@@ -138,7 +138,7 @@ internal class DefaultUpdatedVersionResolver(
                         .filterNotNull()
                 }
                 .onFailure { error ->
-                    if (error !is HttpException) {
+                    if (error !is HttpException && error !is DependencyNotFoundException) {
                         logger.error(
                             "Unable to fetch maven metadata for ${item.dependency.moduleId} from ${item.repository.url}",
                             error

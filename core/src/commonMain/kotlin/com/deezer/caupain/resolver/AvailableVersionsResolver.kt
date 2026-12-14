@@ -25,7 +25,9 @@
 
 package com.deezer.caupain.resolver
 
+import com.deezer.caupain.internal.HttpException
 import com.deezer.caupain.internal.IODispatcher
+import com.deezer.caupain.internal.mapError
 import com.deezer.caupain.internal.processRequest
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
@@ -42,6 +44,7 @@ import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.appendPathSegments
 import io.ktor.serialization.kotlinx.serialization
 import kotlinx.coroutines.CoroutineDispatcher
@@ -50,7 +53,7 @@ import kotlinx.coroutines.withContext
 /**
  * Allows to find all available versions for a specific dependency
  */
-public interface AvailableVersionsResolver {
+public interface AvailableVersionsResolver : AutoCloseable {
 
     /**
      * Returns all available versions
@@ -64,7 +67,14 @@ public interface AvailableVersionsResolver {
  * Creates a new [AvailableVersionsResolver].
  */
 public fun AvailableVersionsResolver(
-    httpClient: HttpClient = HttpClient {
+    ioDispatcher: CoroutineDispatcher = IODispatcher,
+): AvailableVersionsResolver = DefaultAvailableVersionsResolver(
+    ioDispatcher = ioDispatcher,
+    manageHttpClient = true,
+)
+
+internal class DefaultAvailableVersionsResolver(
+    private val httpClient: HttpClient = HttpClient {
         install(ContentNegotiation) {
             serialization(ContentType.Any, DefaultXml)
         }
@@ -78,15 +88,8 @@ public fun AvailableVersionsResolver(
             socketTimeoutMillis = 10_000
         }
     },
-    ioDispatcher: CoroutineDispatcher = IODispatcher,
-): AvailableVersionsResolver = DefaultAvailableVersionsResolver(
-    httpClient = httpClient,
-    ioDispatcher = ioDispatcher
-)
-
-internal class DefaultAvailableVersionsResolver(
-    private val httpClient: HttpClient,
     private val ioDispatcher: CoroutineDispatcher,
+    private val manageHttpClient: Boolean = false,
 ) : AvailableVersionsResolver {
 
     override suspend fun getAvailableVersions(request: DependencyRequest): Result<AvailableVersions> {
@@ -110,7 +113,22 @@ internal class DefaultAvailableVersionsResolver(
                         release = versioning.release,
                     )
                 }
+                .mapError { error ->
+                    if (error is HttpException && error.status == HttpStatusCode.NotFound) {
+                        DependencyNotFoundException(
+                            dependency = request.dependency,
+                            repository = request.repository,
+                            cause = error,
+                        )
+                    } else {
+                        error
+                    }
+                }
         }
+    }
+
+    override fun close() {
+        if (manageHttpClient) httpClient.close()
     }
 }
 
@@ -135,3 +153,18 @@ public class AvailableVersions(
 
 private class InvalidDependencyException(group: String?, name: String?) :
     Exception("Invalid dependency $group:$name")
+
+/**
+ * Exception thrown when a [dependency] cannot be found in a [repository] (meaning it returns an
+ * HTTP 404 error)
+ */
+public class DependencyNotFoundException(
+    dependency: Dependency,
+    repository: Repository,
+    cause: Throwable?,
+) : Exception(
+    /* message */
+    "Dependency ${dependency.moduleId} not found in repository with url ${repository.url}",
+    /* cause */
+    cause,
+)
