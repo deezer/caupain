@@ -100,7 +100,7 @@ import okio.Path
  * Given a version catalog, this interrogates Maven repositories (specified via [Configuration]), and
  * computes the updated versions for each dependency.
  */
-public interface DependencyUpdateChecker {
+public interface DependencyUpdateChecker : AutoCloseable {
 
     /**
      * Progress flow
@@ -643,6 +643,10 @@ internal class DefaultDependencyUpdateChecker(
         currentVersion = currentVersion,
         updatedVersion = updatedVersion
     )
+
+    override fun close() {
+        httpClient.close()
+    }
 
     private data class UpdateVersionResult(
         val updatedVersions: List<DependencyUpdateResult>,

@@ -315,91 +315,90 @@ class CaupainCLI(
         }
 
         try {
-            val updateChecker =
-                createUpdateChecker(
-                    finalConfiguration,
-                    loadGradleConfiguration(configuration),
-                    fileSystem,
-                    ioDispatcher,
-                    logger,
-                    if (shouldNotCheckSelfUpdates(configuration)) {
-                        null
-                    } else {
-                        CLISelfUpdateResolver(
-                            logger = logger,
-                            ioDispatcher = ioDispatcher,
-                            fileSystem = fileSystem,
-                            githubToken = finalConfiguration.githubToken
-                        )
-                    }
-                )
-
-            if (listPolicies) {
-                throw PrintMessage(
-                    statusCode = 0,
-                    message = buildString {
-                        appendLine("Available policies:")
-                        for (policy in updateChecker.policies) {
-                            append("- ")
-                            append(policy.name)
-                            if (policy.description.isNullOrEmpty()) {
-                                appendLine()
-                            } else {
-                                append(": ")
-                                appendLine(policy.description)
+            createUpdateChecker(
+                finalConfiguration,
+                loadGradleConfiguration(configuration),
+                fileSystem,
+                ioDispatcher,
+                logger,
+                if (shouldNotCheckSelfUpdates(configuration)) {
+                    null
+                } else {
+                    CLISelfUpdateResolver(
+                        logger = logger,
+                        ioDispatcher = ioDispatcher,
+                        fileSystem = fileSystem,
+                        githubToken = finalConfiguration.githubToken
+                    )
+                }
+            ).use { updateChecker ->
+                if (listPolicies) {
+                    throw PrintMessage(
+                        statusCode = 0,
+                        message = buildString {
+                            appendLine("Available policies:")
+                            for (policy in updateChecker.policies) {
+                                append("- ")
+                                append(policy.name)
+                                if (policy.description.isNullOrEmpty()) {
+                                    appendLine()
+                                } else {
+                                    append(": ")
+                                    appendLine(policy.description)
+                                }
                             }
                         }
-                    }
-                )
-            }
-
-            val progress = backgroundScope.createProgress(updateChecker.progress)
-
-            val updates = updateChecker.checkForUpdates()
-
-            val formatters = outputFormatters(configuration)
-            val formatToConsole = formatters.any { it is Formatter.Console }
-            if (formatToConsole) {
-                // Clear progress early to avoid sending progress to console while formatting
-                progress?.clear()
-                backgroundScope.cancel()
-            }
-
-            format(
-                input = Input(
-                    updateResult = updates,
-                    showVersionReferences = showVersionReferences
-                            || configuration?.showVersionReferences == true
-                ),
-                formatters = formatters,
-                configuration = configuration,
-            )
-
-            if (formatToConsole) {
-                progress?.clear()
-                backgroundScope.cancel()
-            }
-
-            if (replace) {
-                val gradleWrapperPropertiesPath = ConfigurationResolver
-                    .resolveGradleWrapperPropertiesPath(
-                        parsedConfiguration = configuration,
-                        override = gradleWrapperPropertiesPath,
                     )
-                val gradleWrapperPropertiesWriter = GradleWrapperPropertiesWriter(
-                    fileSystem = fileSystem,
-                    ioDispatcher = ioDispatcher,
-                    gradleWrapperPropertiesPath = gradleWrapperPropertiesPath,
+                }
+
+                val progress = backgroundScope.createProgress(updateChecker.progress)
+
+                val updates = updateChecker.checkForUpdates()
+
+                val formatters = outputFormatters(configuration)
+                val formatToConsole = formatters.any { it is Formatter.Console }
+                if (formatToConsole) {
+                    // Clear progress early to avoid sending progress to console while formatting
+                    progress?.clear()
+                    backgroundScope.cancel()
+                }
+
+                format(
+                    input = Input(
+                        updateResult = updates,
+                        showVersionReferences = showVersionReferences
+                                || configuration?.showVersionReferences == true
+                    ),
+                    formatters = formatters,
+                    configuration = configuration,
                 )
-                createVersionReplacer(
-                    gradleWrapperPropertiesWriter,
-                    fileSystem,
-                    ioDispatcher,
-                    defaultDispatcher
-                ).replaceVersions(
-                    versionCatalogPath = finalConfiguration.versionCatalogPaths.single(),
-                    updateResult = updates
-                )
+
+                if (formatToConsole) {
+                    progress?.clear()
+                    backgroundScope.cancel()
+                }
+
+                if (replace) {
+                    val gradleWrapperPropertiesPath = ConfigurationResolver
+                        .resolveGradleWrapperPropertiesPath(
+                            parsedConfiguration = configuration,
+                            override = gradleWrapperPropertiesPath,
+                        )
+                    val gradleWrapperPropertiesWriter = GradleWrapperPropertiesWriter(
+                        fileSystem = fileSystem,
+                        ioDispatcher = ioDispatcher,
+                        gradleWrapperPropertiesPath = gradleWrapperPropertiesPath,
+                    )
+                    createVersionReplacer(
+                        gradleWrapperPropertiesWriter,
+                        fileSystem,
+                        ioDispatcher,
+                        defaultDispatcher
+                    ).replaceVersions(
+                        versionCatalogPath = finalConfiguration.versionCatalogPaths.single(),
+                        updateResult = updates
+                    )
+                }
             }
         } catch (_: CorruptedCacheException) {
             if (logLevel > LogLevel.QUIET) {

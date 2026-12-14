@@ -135,7 +135,9 @@ internal class CaupainAction(
             )
         )
 
-        val updates = createUpdateChecker(configuration, gradleConfiguration).checkForUpdates()
+        val updates = createUpdateChecker(configuration, gradleConfiguration).use { checker ->
+            checker.checkForUpdates()
+        }
 
         val input = Input(
             updateResult = updates,

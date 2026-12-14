@@ -426,6 +426,10 @@ class CaupainActionTest {
             failure?.let { throw it }
             return result
         }
+
+        override fun close() {
+            // Nothing to close
+        }
     }
 
     private companion object {

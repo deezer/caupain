@@ -136,7 +136,7 @@ abstract interface com.deezer.caupain.model/Repository : com.deezer.caupain/Seri
     abstract fun contains(com.deezer.caupain.model/Dependency): kotlin/Boolean // com.deezer.caupain.model/Repository.contains|contains(com.deezer.caupain.model.Dependency){}[0]
 }
 
-abstract interface com.deezer.caupain.resolver/AvailableVersionsResolver { // com.deezer.caupain.resolver/AvailableVersionsResolver|null[0]
+abstract interface com.deezer.caupain.resolver/AvailableVersionsResolver : kotlin/AutoCloseable { // com.deezer.caupain.resolver/AvailableVersionsResolver|null[0]
     abstract suspend fun getAvailableVersions(com.deezer.caupain.resolver/DependencyRequest): kotlin/Result<com.deezer.caupain.resolver/AvailableVersions> // com.deezer.caupain.resolver/AvailableVersionsResolver.getAvailableVersions|getAvailableVersions(com.deezer.caupain.resolver.DependencyRequest){}[0]
 }
 
@@ -193,7 +193,7 @@ abstract interface com.deezer.caupain.versionCatalog/VersionCatalogParser { // c
     abstract suspend fun parse(okio/Path): com.deezer.caupain.versionCatalog/VersionCatalogParseResult // com.deezer.caupain.versionCatalog/VersionCatalogParser.parse|parse(okio.Path){}[0]
 }
 
-abstract interface com.deezer.caupain/DependencyUpdateChecker { // com.deezer.caupain/DependencyUpdateChecker|null[0]
+abstract interface com.deezer.caupain/DependencyUpdateChecker : kotlin/AutoCloseable { // com.deezer.caupain/DependencyUpdateChecker|null[0]
     abstract val httpClient // com.deezer.caupain/DependencyUpdateChecker.httpClient|{}httpClient[0]
         abstract fun <get-httpClient>(): io.ktor.client/HttpClient // com.deezer.caupain/DependencyUpdateChecker.httpClient.<get-httpClient>|<get-httpClient>(){}[0]
     abstract val policies // com.deezer.caupain/DependencyUpdateChecker.policies|{}policies[0]
@@ -1286,6 +1286,10 @@ final class com.deezer.caupain.resolver/AvailableVersions { // com.deezer.caupai
     final fun toString(): kotlin/String // com.deezer.caupain.resolver/AvailableVersions.toString|toString(){}[0]
 }
 
+final class com.deezer.caupain.resolver/DependencyNotFoundException : kotlin/Exception { // com.deezer.caupain.resolver/DependencyNotFoundException|null[0]
+    constructor <init>(com.deezer.caupain.model/Dependency, com.deezer.caupain.model/Repository, kotlin/Throwable?) // com.deezer.caupain.resolver/DependencyNotFoundException.<init>|<init>(com.deezer.caupain.model.Dependency;com.deezer.caupain.model.Repository;kotlin.Throwable?){}[0]
+}
+
 final class com.deezer.caupain.resolver/DependencyRequest { // com.deezer.caupain.resolver/DependencyRequest|null[0]
     constructor <init>(com.deezer.caupain.model/Dependency, com.deezer.caupain.model/Repository) // com.deezer.caupain.resolver/DependencyRequest.<init>|<init>(com.deezer.caupain.model.Dependency;com.deezer.caupain.model.Repository){}[0]
 
@@ -1384,7 +1388,7 @@ final fun com.deezer.caupain.model/GradleDependencyVersion(kotlin/String): com.d
 final fun com.deezer.caupain.model/Repository(kotlin/String, com.deezer.caupain.model/ComponentFilter? = ...): com.deezer.caupain.model/Repository // com.deezer.caupain.model/Repository|Repository(kotlin.String;com.deezer.caupain.model.ComponentFilter?){}[0]
 final fun com.deezer.caupain.model/Repository(kotlin/String, com.deezer.caupain.model/Credentials?, com.deezer.caupain.model/ComponentFilter? = ...): com.deezer.caupain.model/Repository // com.deezer.caupain.model/Repository|Repository(kotlin.String;com.deezer.caupain.model.Credentials?;com.deezer.caupain.model.ComponentFilter?){}[0]
 final fun com.deezer.caupain.model/Repository(kotlin/String, kotlin/String?, kotlin/String?, com.deezer.caupain.model/ComponentFilter? = ...): com.deezer.caupain.model/Repository // com.deezer.caupain.model/Repository|Repository(kotlin.String;kotlin.String?;kotlin.String?;com.deezer.caupain.model.ComponentFilter?){}[0]
-final fun com.deezer.caupain.resolver/AvailableVersionsResolver(io.ktor.client/HttpClient = ..., kotlinx.coroutines/CoroutineDispatcher = ...): com.deezer.caupain.resolver/AvailableVersionsResolver // com.deezer.caupain.resolver/AvailableVersionsResolver|AvailableVersionsResolver(io.ktor.client.HttpClient;kotlinx.coroutines.CoroutineDispatcher){}[0]
+final fun com.deezer.caupain.resolver/AvailableVersionsResolver(kotlinx.coroutines/CoroutineDispatcher = ...): com.deezer.caupain.resolver/AvailableVersionsResolver // com.deezer.caupain.resolver/AvailableVersionsResolver|AvailableVersionsResolver(kotlinx.coroutines.CoroutineDispatcher){}[0]
 final fun com.deezer.caupain.versionCatalog/VersionCatalogParser(okio/FileSystem = ..., kotlinx.coroutines/CoroutineDispatcher = ...): com.deezer.caupain.versionCatalog/VersionCatalogParser // com.deezer.caupain.versionCatalog/VersionCatalogParser|VersionCatalogParser(okio.FileSystem;kotlinx.coroutines.CoroutineDispatcher){}[0]
 final fun com.deezer.caupain/DependencyUpdateChecker(com.deezer.caupain.model/Configuration, com.deezer.caupain.model/GradleConfiguration?, com.deezer.caupain.model/Logger = ..., com.deezer.caupain.resolver/SelfUpdateResolver? = ..., okio/FileSystem = ..., kotlinx.coroutines/CoroutineDispatcher = ..., kotlin.collections/List<com.deezer.caupain.model/Policy>? = ...): com.deezer.caupain/DependencyUpdateChecker // com.deezer.caupain/DependencyUpdateChecker|DependencyUpdateChecker(com.deezer.caupain.model.Configuration;com.deezer.caupain.model.GradleConfiguration?;com.deezer.caupain.model.Logger;com.deezer.caupain.resolver.SelfUpdateResolver?;okio.FileSystem;kotlinx.coroutines.CoroutineDispatcher;kotlin.collections.List<com.deezer.caupain.model.Policy>?){}[0]
 final fun com.deezer.caupain/DependencyUpdateChecker(com.deezer.caupain.model/Configuration, kotlin/String?, com.deezer.caupain.model/Logger = ..., com.deezer.caupain.resolver/SelfUpdateResolver? = ..., okio/FileSystem = ..., kotlinx.coroutines/CoroutineDispatcher = ..., kotlin.collections/List<com.deezer.caupain.model/Policy>? = ..., kotlin/String = ...): com.deezer.caupain/DependencyUpdateChecker // com.deezer.caupain/DependencyUpdateChecker|DependencyUpdateChecker(com.deezer.caupain.model.Configuration;kotlin.String?;com.deezer.caupain.model.Logger;com.deezer.caupain.resolver.SelfUpdateResolver?;okio.FileSystem;kotlinx.coroutines.CoroutineDispatcher;kotlin.collections.List<com.deezer.caupain.model.Policy>?;kotlin.String){}[0]
