@@ -27,10 +27,12 @@ package com.deezer.caupain.model
 import com.deezer.caupain.model.GradleDependencyVersion.Exact
 import com.deezer.caupain.model.GradleDependencyVersion.Prefix
 import com.deezer.caupain.model.GradleDependencyVersion.Range
+import com.deezer.caupain.model.GradleDependencyVersion.RangeUnion
 import com.deezer.caupain.model.GradleDependencyVersion.Snapshot
 import com.deezer.caupain.model.GradleDependencyVersion.Unknown
 import dev.drewhamilton.poko.Poko
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
@@ -245,26 +247,47 @@ public sealed interface GradleDependencyVersion {
         public val upperBound: Bound?
 
         init {
-            require(text.length > 2 && text.first() in LOWER_BOUND_MARKERS && text.last() in UPPER_BOUND_MARKERS) {
-                "Wrong format for range $text"
-            }
+            val lazyTextError = { "$RANGE_ERROR_PREFIX $text" }
+            require(
+                value = text.length > 2
+                        && text.first() in LOWER_BOUND_MARKERS
+                        && text.last() in UPPER_BOUND_MARKERS,
+                lazyMessage = lazyTextError
+            )
             val isLowerBoundExclusive = text.first() in EXCLUSIVE_LOWER_BOUND_MARKERS
             val isUpperBoundExclusive = text.last() in EXCLUSIVE_UPPER_BOUND_MARKERS
             val parts = text
                 .substring(1, text.lastIndex)
                 .split(',')
                 .map { it.trim() }
-            val lowerBoundText = parts.getOrNull(0)
-            lowerBound = if (lowerBoundText.isNullOrBlank()) {
-                null
+            if (parts.size == 1 && !isLowerBoundExclusive && !isUpperBoundExclusive) {
+                // Hard requirement like [1.0], represented as a range with both bounds on 1.0
+                val hardVersion = GradleDependencyVersion(parts[0])
+                require(value = hardVersion is Static, lazyMessage = lazyTextError)
+                lowerBound = Bound(value = hardVersion, isExclusive = false)
+                upperBound = Bound(value = hardVersion, isExclusive = false)
             } else {
-                Bound(GradleDependencyVersion(lowerBoundText) as Static, isLowerBoundExclusive)
-            }
-            val upperBoundText = parts.getOrNull(1)
-            upperBound = if (upperBoundText.isNullOrBlank()) {
-                null
-            } else {
-                Bound(GradleDependencyVersion(upperBoundText) as Static, isUpperBoundExclusive)
+                require(value = parts.size == 2, lazyMessage = lazyTextError)
+                val lowerBoundText = parts.getOrNull(0)
+                lowerBound = if (lowerBoundText.isNullOrBlank()) {
+                    null
+                } else {
+                    val lowerBoundVersion = GradleDependencyVersion(lowerBoundText)
+                    require(lowerBoundVersion is Static) {
+                        "Only static versions can be used for range, which $lowerBoundText is not"
+                    }
+                    Bound(lowerBoundVersion, isLowerBoundExclusive)
+                }
+                val upperBoundText = parts.getOrNull(1)
+                upperBound = if (upperBoundText.isNullOrBlank()) {
+                    null
+                } else {
+                    val upperBoundVersion = GradleDependencyVersion(upperBoundText)
+                    require(upperBoundVersion is Static) {
+                        "Only static versions can be used for range, which $upperBoundText is not"
+                    }
+                    Bound(upperBoundVersion, isUpperBoundExclusive)
+                }
             }
         }
 
@@ -335,7 +358,73 @@ public sealed interface GradleDependencyVersion {
             val UPPER_BOUND_MARKERS = charArrayOf(']', ')', '[')
             private val EXCLUSIVE_UPPER_BOUND_MARKERS = charArrayOf(')', '[')
             private val EXCLUSIVE_LOWER_BOUND_MARKERS = charArrayOf('(', ']')
+            const val RANGE_ERROR_PREFIX = "Wrong format for range"
+
+            /**
+             * Splits a text containing one or several comma-separated ranges (like
+             * `(,1.0],[1.2,)`) into the text of each individual range. Since each range contains
+             * exactly one comma, the commas are alternately inside a range and between two ranges.
+             */
+            fun splitRanges(text: String): List<String> {
+                val parts = text.split(',').map { it.trim() }
+                val result = mutableListOf<String>()
+                var i = 0
+                while (i < parts.size) {
+                    val part = parts[i]
+                    if (part.length > 2 && part.first() == '[' && part.last() == ']') {
+                        // Hard requirement like [1.0], which has no comma
+                        result += part
+                        i++
+                    } else {
+                        require(i + 1 < parts.size) { "$RANGE_ERROR_PREFIX $text" }
+                        result += "$part,${parts[i + 1]}"
+                        i += 2
+                    }
+                }
+                return result
+            }
         }
+    }
+
+    /**
+     * Union of several version ranges, like `(,1.0],[1.2,)` or `(,1.1),(1.1,)`. A version is
+     * contained in the union if it is contained in at least one of its ranges. See the
+     * [Maven documentation](https://maven.apache.org/pom.html#dependency-version-requirement-specification).
+     */
+    @Poko
+    public class RangeUnion(override val text: String) : GradleDependencyVersion {
+
+        override val isStatic: Boolean
+            get() = false
+
+        /**
+         * The ranges composing this union.
+         */
+        public val ranges: List<Range> = Range.splitRanges(text).map(::Range)
+
+        init {
+            require(ranges.size > 1) {
+                "${Range.RANGE_ERROR_PREFIX} union $text"
+            }
+        }
+
+        override fun contains(version: Static): Boolean = ranges.any { version in it }
+
+        override fun isUpdate(version: Static): Boolean {
+            if (version in this) return false
+            // A version is an update only if it is above all ranges, so we only need to look at
+            // the range with the highest upper bound. A range without an upper bound accepts
+            // everything above its lower bound, so there is nothing above it.
+            if (ranges.any { it.upperBound == null }) return false
+            val highestRange = ranges.maxWith(
+                compareBy<Range> { requireNotNull(it.upperBound).value }
+                    // For the same upper bound, the inclusive one is the highest
+                    .thenBy { !requireNotNull(it.upperBound).isExclusive }
+            )
+            return highestRange.isUpdate(version)
+        }
+
+        override fun toString(): String = text
     }
 
     /**
@@ -447,6 +536,10 @@ public sealed interface GradleDependencyVersion {
 private val SEPARATORS = charArrayOf('.', '-', '_', '+')
 private const val SNAPSHOT_SUFFIX = "-SNAPSHOT"
 
+private fun parseRange(text: String): GradleDependencyVersion {
+    return if (Range.splitRanges(text).size > 1) RangeUnion(text) else Range(text)
+}
+
 /**
  * Creates a [GradleDependencyVersion] from the given version text.
  *
@@ -460,7 +553,8 @@ public fun GradleDependencyVersion(versionText: String): GradleDependencyVersion
 
         trimmedText.length > 2
                 && trimmedText.first() in Range.LOWER_BOUND_MARKERS
-                && trimmedText.last() in Range.UPPER_BOUND_MARKERS -> Range(trimmedText)
+                && trimmedText.last() in Range.UPPER_BOUND_MARKERS ->
+            parseRange(trimmedText)
 
         trimmedText.last() == '+' -> Prefix(trimmedText)
 
@@ -496,7 +590,9 @@ internal class GradleDependencyVersionStaticSerializer :
         PrimitiveSerialDescriptor("GradleDependencyVersion.Static", PrimitiveKind.STRING)
 
     override fun deserialize(decoder: Decoder): GradleDependencyVersion.Static {
-        return GradleDependencyVersion(decoder.decodeString()) as GradleDependencyVersion.Static
+        val text = decoder.decodeString()
+        return GradleDependencyVersion(text) as? GradleDependencyVersion.Static
+            ?: throw SerializationException("Version $text is not a static version")
     }
 
     override fun serialize(encoder: Encoder, value: GradleDependencyVersion.Static) {
