@@ -50,7 +50,7 @@ import kotlinx.coroutines.withContext
 /**
  * Allows to find all available versions for a specific dependency
  */
-public interface AvailableVersionsResolver {
+public interface AvailableVersionsResolver : AutoCloseable {
 
     /**
      * Returns all available versions
@@ -81,12 +81,14 @@ public fun AvailableVersionsResolver(
     ioDispatcher: CoroutineDispatcher = IODispatcher,
 ): AvailableVersionsResolver = DefaultAvailableVersionsResolver(
     httpClient = httpClient,
-    ioDispatcher = ioDispatcher
+    ioDispatcher = ioDispatcher,
+    manageHttpClient = true,
 )
 
 internal class DefaultAvailableVersionsResolver(
     private val httpClient: HttpClient,
     private val ioDispatcher: CoroutineDispatcher,
+    private val manageHttpClient: Boolean = false,
 ) : AvailableVersionsResolver {
 
     override suspend fun getAvailableVersions(request: DependencyRequest): Result<AvailableVersions> {
@@ -111,6 +113,10 @@ internal class DefaultAvailableVersionsResolver(
                     )
                 }
         }
+    }
+
+    override fun close() {
+        if (!manageHttpClient) httpClient.close()
     }
 }
 

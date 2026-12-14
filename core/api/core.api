@@ -7,7 +7,7 @@ public final class com/deezer/caupain/CorruptedCacheException : com/deezer/caupa
 	public fun <init> (Lokio/Path;Ljava/lang/Throwable;)V
 }
 
-public abstract interface class com/deezer/caupain/DependencyUpdateChecker {
+public abstract interface class com/deezer/caupain/DependencyUpdateChecker : java/lang/AutoCloseable {
 	public static final field Companion Lcom/deezer/caupain/DependencyUpdateChecker$Companion;
 	public abstract fun checkForUpdates (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getHttpClient ()Lio/ktor/client/HttpClient;
@@ -1161,7 +1161,7 @@ public final class com/deezer/caupain/resolver/AvailableVersions {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface class com/deezer/caupain/resolver/AvailableVersionsResolver {
+public abstract interface class com/deezer/caupain/resolver/AvailableVersionsResolver : java/lang/AutoCloseable {
 	public abstract fun getAvailableVersions-gIAlu-s (Lcom/deezer/caupain/resolver/DependencyRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 

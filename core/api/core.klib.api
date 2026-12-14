@@ -136,7 +136,7 @@ abstract interface com.deezer.caupain.model/Repository : com.deezer.caupain/Seri
     abstract fun contains(com.deezer.caupain.model/Dependency): kotlin/Boolean // com.deezer.caupain.model/Repository.contains|contains(com.deezer.caupain.model.Dependency){}[0]
 }
 
-abstract interface com.deezer.caupain.resolver/AvailableVersionsResolver { // com.deezer.caupain.resolver/AvailableVersionsResolver|null[0]
+abstract interface com.deezer.caupain.resolver/AvailableVersionsResolver : kotlin/AutoCloseable { // com.deezer.caupain.resolver/AvailableVersionsResolver|null[0]
     abstract suspend fun getAvailableVersions(com.deezer.caupain.resolver/DependencyRequest): kotlin/Result<com.deezer.caupain.resolver/AvailableVersions> // com.deezer.caupain.resolver/AvailableVersionsResolver.getAvailableVersions|getAvailableVersions(com.deezer.caupain.resolver.DependencyRequest){}[0]
 }
 
@@ -193,7 +193,7 @@ abstract interface com.deezer.caupain.versionCatalog/VersionCatalogParser { // c
     abstract suspend fun parse(okio/Path): com.deezer.caupain.versionCatalog/VersionCatalogParseResult // com.deezer.caupain.versionCatalog/VersionCatalogParser.parse|parse(okio.Path){}[0]
 }
 
-abstract interface com.deezer.caupain/DependencyUpdateChecker { // com.deezer.caupain/DependencyUpdateChecker|null[0]
+abstract interface com.deezer.caupain/DependencyUpdateChecker : kotlin/AutoCloseable { // com.deezer.caupain/DependencyUpdateChecker|null[0]
     abstract val httpClient // com.deezer.caupain/DependencyUpdateChecker.httpClient|{}httpClient[0]
         abstract fun <get-httpClient>(): io.ktor.client/HttpClient // com.deezer.caupain/DependencyUpdateChecker.httpClient.<get-httpClient>|<get-httpClient>(){}[0]
     abstract val policies // com.deezer.caupain/DependencyUpdateChecker.policies|{}policies[0]
