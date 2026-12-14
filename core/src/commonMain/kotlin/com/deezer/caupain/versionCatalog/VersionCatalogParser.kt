@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Deezer
+ * Copyright (c) 2026 Deezer
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -20,9 +20,10 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
+ *
  */
 
-package com.deezer.caupain
+package com.deezer.caupain.versionCatalog
 
 import com.deezer.caupain.internal.DefaultFileSystem
 import com.deezer.caupain.internal.IODispatcher
@@ -30,16 +31,34 @@ import com.deezer.caupain.model.VersionCatalogInfo
 import com.deezer.caupain.model.versionCatalog.VersionCatalog
 import com.deezer.caupain.serialization.DefaultToml
 import com.deezer.caupain.serialization.decodeFromPath
-import com.deezer.caupain.versionCatalog.SupplementaryParser
+import dev.drewhamilton.poko.Poko
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import net.peanuuutz.tomlkt.Toml
 import okio.FileSystem
 import okio.Path
 
-internal interface VersionCatalogParser {
-    suspend fun parseDependencyInfo(versionCatalogPath: Path): VersionCatalogParseResult
+/**
+ * Parser for a Gradle version catalog file
+ */
+public interface VersionCatalogParser {
+
+    /**
+     * Parses version catalog from [versionCatalogPath].
+     */
+    public suspend fun parse(versionCatalogPath: Path): VersionCatalogParseResult
 }
+
+/**
+ * Creates a [VersionCatalogParser]
+ */
+public fun VersionCatalogParser(
+    fileSystem: FileSystem = DefaultFileSystem,
+    ioDispatcher: CoroutineDispatcher = IODispatcher
+): VersionCatalogParser = DefaultVersionCatalogParser(
+    fileSystem = fileSystem,
+    ioDispatcher = ioDispatcher,
+)
 
 internal class DefaultVersionCatalogParser(
     private val toml: Toml = DefaultToml,
@@ -49,7 +68,7 @@ internal class DefaultVersionCatalogParser(
 
     private val parser = SupplementaryParser(fileSystem, ioDispatcher)
 
-    override suspend fun parseDependencyInfo(versionCatalogPath: Path): VersionCatalogParseResult =
+    override suspend fun parse(versionCatalogPath: Path): VersionCatalogParseResult =
         withContext(ioDispatcher) {
             VersionCatalogParseResult(
                 versionCatalog = toml.decodeFromPath<VersionCatalog>(
@@ -61,7 +80,15 @@ internal class DefaultVersionCatalogParser(
         }
 }
 
-internal data class VersionCatalogParseResult(
-    val versionCatalog: VersionCatalog,
-    val info: VersionCatalogInfo
-)
+/**
+ * Result of parsing a version catalog, containing the version catalog alongside with additional
+ * info
+ */
+@Poko
+public class VersionCatalogParseResult(
+    public val versionCatalog: VersionCatalog,
+    public val info: VersionCatalogInfo
+) {
+    internal operator fun component1(): VersionCatalog = versionCatalog
+    internal operator fun component2(): VersionCatalogInfo = info
+}

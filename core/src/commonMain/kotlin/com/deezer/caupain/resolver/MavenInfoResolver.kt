@@ -39,12 +39,20 @@ import io.ktor.http.appendPathSegments
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
-internal class MavenInfoResolver(
+internal interface MavenInfoResolver {
+    suspend fun getMavenInfo(
+        dependency: Dependency,
+        repository: Repository,
+        updatedVersion: GradleDependencyVersion.Static
+    ): MavenInfo?
+}
+
+internal class DefaultMavenInfoResolver(
     private val httpClient: HttpClient,
     private val ioDispatcher: CoroutineDispatcher,
     private val logger: Logger
-) {
-    suspend fun getMavenInfo(
+) : MavenInfoResolver {
+    override suspend fun getMavenInfo(
         dependency: Dependency,
         repository: Repository,
         updatedVersion: GradleDependencyVersion.Static

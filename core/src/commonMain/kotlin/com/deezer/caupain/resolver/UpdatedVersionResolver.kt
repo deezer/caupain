@@ -25,21 +25,14 @@
 package com.deezer.caupain.resolver
 
 import com.deezer.caupain.internal.HttpException
-import com.deezer.caupain.internal.processRequest
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
 import com.deezer.caupain.model.Logger
 import com.deezer.caupain.model.Policy
 import com.deezer.caupain.model.Repository
-import com.deezer.caupain.model.executeRepositoryRequest
-import com.deezer.caupain.model.group
-import com.deezer.caupain.model.maven.Metadata
-import com.deezer.caupain.model.maven.Versioning
-import com.deezer.caupain.model.name
 import com.deezer.caupain.model.versionCatalog.Version
 import dev.drewhamilton.poko.Poko
 import io.ktor.client.HttpClient
-import io.ktor.http.appendPathSegments
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.filter
@@ -114,7 +107,15 @@ internal class DefaultUpdatedVersionResolver(
     policies: Iterable<Policy>,
     ioDispatcher: CoroutineDispatcher,
     verifyExistence: Boolean,
-    mavenInfoResolver: MavenInfoResolver,
+    mavenInfoResolver: MavenInfoResolver = DefaultMavenInfoResolver(
+        httpClient = httpClient,
+        ioDispatcher = ioDispatcher,
+        logger = logger,
+    ),
+    versionsResolver: AvailableVersionsResolver = DefaultAvailableVersionsResolver(
+        httpClient = httpClient,
+        ioDispatcher = ioDispatcher,
+    )
 ) : UpdatedVersionResolver {
 
     private val versionResolver = object : AbstractVersionResolver<DependencyRequestInfo>(
@@ -126,28 +127,20 @@ internal class DefaultUpdatedVersionResolver(
         ): Boolean = dependency.version?.resolve(versionReferences)?.isUpdate(version) == true
 
         @Suppress("SuspendFunWithCoroutineScopeReceiver") // We need to use HttpClient as receiver
-        override suspend fun HttpClient.getAvailableVersions(item: DependencyRequestInfo): Result<Sequence<GradleDependencyVersion>> {
-            val group = item.dependency.group
-            val name = item.dependency.name
-            if (group == null || name == null) {
-                return Result.failure(InvalidDependencyException(group, name))
-            }
-            return httpClient
-                .processRequest<Metadata, Versioning>(transform = { it.versioning }) {
-                    executeRepositoryRequest(item.repository) {
-                        appendPathSegments(group.split('.'))
-                        appendPathSegments(name, "maven-metadata.xml")
-                    }
-                }
-                .map { versioning ->
-                    sequenceOf(versioning.release, versioning.latest)
-                        .plus(versioning.versions.asSequence().map { it.version })
+        override suspend fun HttpClient.getAvailableVersions(
+            item: DependencyRequestInfo
+        ): Result<Sequence<GradleDependencyVersion>> {
+            return versionsResolver
+                .getAvailableVersions(item.dependencyRequest)
+                .map { versions ->
+                    sequenceOf(versions.release, versions.latest)
+                        .plus(versions.versions)
                         .filterNotNull()
                 }
                 .onFailure { error ->
                     if (error !is HttpException) {
                         logger.error(
-                            "Unable to fetch maven metadata for $group:$name from ${item.repository.url}",
+                            "Unable to fetch maven metadata for ${item.dependency.moduleId} from ${item.repository.url}",
                             error
                         )
                     }
@@ -192,9 +185,11 @@ internal class DefaultUpdatedVersionResolver(
                 versionResolver
                     .findUpdatedVersion(
                         DependencyRequestInfo(
-                            dependency = dependency,
+                            dependencyRequest = DependencyRequest(
+                                dependency = dependency,
+                                repository = repository
+                            ),
                             versionReferences = versionReferences,
-                            repository = repository
                         )
                     )
                     .map { updatedVersion ->
@@ -219,11 +214,13 @@ internal class DefaultUpdatedVersionResolver(
     }
 
     private data class DependencyRequestInfo(
-        val dependency: Dependency,
+        val dependencyRequest: DependencyRequest,
         val versionReferences: Map<String, Version.Resolved>,
-        val repository: Repository,
-    )
-}
+    ) {
+        val dependency: Dependency
+            get() = dependencyRequest.dependency
 
-private class InvalidDependencyException(group: String?, name: String?) :
-    Exception("Invalid dependency $group:$name")
+        val repository: Repository
+            get() = dependencyRequest.repository
+    }
+}

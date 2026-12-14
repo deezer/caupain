@@ -52,6 +52,8 @@ import com.deezer.caupain.resolver.GradleVersionResolverTest
 import com.deezer.caupain.resolver.SelfUpdateResolver
 import com.deezer.caupain.serialization.DefaultJson
 import com.deezer.caupain.serialization.xml.DefaultXml
+import com.deezer.caupain.versionCatalog.VersionCatalogParseResult
+import com.deezer.caupain.versionCatalog.VersionCatalogParser
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -432,7 +434,7 @@ class DependencyUpdateCheckerTest {
                 ignores = VersionCatalogInfo.Ignores(libraryKeys = setOf("groovy-other"))
             )
         ) : VersionCatalogParser {
-            override suspend fun parseDependencyInfo(versionCatalogPath: Path): VersionCatalogParseResult =
+            override suspend fun parse(versionCatalogPath: Path): VersionCatalogParseResult =
                 VersionCatalogParseResult(
                     versionCatalog = catalog ?: VERSION_CATALOGS[versionCatalogPath]!!,
                     info = info,
