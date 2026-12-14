@@ -114,6 +114,11 @@ if [[ -z "${GH_TOKEN:-}" ]]; then
   exit 4
 fi
 
+if [[ "${GH_HOST:-}" != "github.com" ]]; then
+  echo "gh: expected GH_HOST=github.com, got '${GH_HOST:-}'" >&2
+  exit 5
+fi
+
 command="$1 $2"
 case "$1" in
   release)

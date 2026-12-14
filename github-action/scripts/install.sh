@@ -36,7 +36,7 @@
 #   CAUPAIN_ACTION_REPOSITORY  Repository of the action (github.action_repository)
 #   CAUPAIN_VERSION            Explicit version, taking precedence over the ref
 #   CAUPAIN_BUNDLE_PATH        Directory of an already extracted bundle, skipping the download
-#   GH_TOKEN / GITHUB_TOKEN    Token gh authenticates with
+#   GH_TOKEN / GITHUB_TOKEN    github.com token gh authenticates with
 #   RUNNER_TEMP                Directory to extract the bundle to
 #
 # Output (written to GITHUB_OUTPUT): bundle-dir, the directory containing the extracted bundle.
@@ -70,6 +70,9 @@ to_posix_path() {
 require_gh() {
   command -v gh > /dev/null 2>&1 \
     || fail "The GitHub CLI (gh) is required to download Caupain. See https://cli.github.com"
+  # Caupain is always downloaded from github.com, even on GitHub Enterprise Server runners where
+  # GH_HOST may point to the instance
+  export GH_HOST="github.com"
   export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
   [[ -n "$GH_TOKEN" ]] \
     || fail "A GitHub token is required to download Caupain. Set GH_TOKEN or GITHUB_TOKEN."
