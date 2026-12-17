@@ -27,8 +27,6 @@ package com.deezer.caupain.model
 
 import okio.Path
 
-internal actual val SUPPORTS_LOCAL_REPOSITORY: Boolean = false
-
 internal actual val Repository.rootPath: Path?
     get() = null
 

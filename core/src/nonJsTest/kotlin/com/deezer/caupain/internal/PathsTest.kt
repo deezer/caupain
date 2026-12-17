@@ -24,7 +24,7 @@
 
 package com.deezer.caupain.internal
 
-import com.deezer.caupain.TestBuildConfig
+import com.deezer.caupain.core.TestBuildConfig
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath

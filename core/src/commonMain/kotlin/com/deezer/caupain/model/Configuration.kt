@@ -26,6 +26,7 @@
 package com.deezer.caupain.model
 
 import com.deezer.caupain.Serializable
+import com.deezer.caupain.core.BuildConfig
 import com.deezer.caupain.model.gradle.GradleStabilityLevel
 import com.deezer.caupain.policies.StabilityLevelPolicy
 import dev.drewhamilton.poko.Poko
@@ -102,14 +103,14 @@ public interface Configuration : Serializable {
         public val DEFAULT_REPOSITORIES: List<Repository> = buildList {
             add(DefaultRepositories.mavenCentral)
             add(DefaultRepositories.google)
-            if (SUPPORTS_LOCAL_REPOSITORY) add(DefaultRepositories.mavenLocal)
+            if (BuildConfig.SUPPORTS_LOCAL_REPOSITORY) add(DefaultRepositories.mavenLocal)
         }
 
         public val DEFAULT_PLUGIN_REPOSITORIES: List<Repository> = buildList {
             add(DefaultRepositories.gradlePlugins)
             add(DefaultRepositories.mavenCentral)
             add(DefaultRepositories.google)
-            if (SUPPORTS_LOCAL_REPOSITORY) add(DefaultRepositories.mavenLocal)
+            if (BuildConfig.SUPPORTS_LOCAL_REPOSITORY) add(DefaultRepositories.mavenLocal)
         }
 
         public val DEFAULT_CATALOG_PATH: Path = "gradle/libs.versions.toml".toPath()

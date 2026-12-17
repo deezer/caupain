@@ -185,9 +185,12 @@ tasks.withType<Detekt> {
 }
 
 buildConfig {
+    buildConfigField("SUPPORTS_LOCAL_REPOSITORY", expect(true))
+    sourceSets.named("jsMain") {
+        buildConfigField("SUPPORTS_LOCAL_REPOSITORY", false)
+    }
     // Real home directory of the build machine, to check the platform-specific home dir lookups
     sourceSets.named("nonJsTest") {
-        packageName("com.deezer.caupain")
         className("TestBuildConfig")
         buildConfigField("HOME_DIR", providers.systemProperty("user.home").get())
     }

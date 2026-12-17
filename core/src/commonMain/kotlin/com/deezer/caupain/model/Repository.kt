@@ -26,6 +26,7 @@
 package com.deezer.caupain.model
 
 import com.deezer.caupain.Serializable
+import com.deezer.caupain.core.BuildConfig
 import com.deezer.caupain.internal.processRequest
 import com.deezer.caupain.serialization.xml.DefaultXml
 import dev.drewhamilton.poko.Poko
@@ -181,8 +182,6 @@ public inline fun Repository.withComponentFilter(builder: ComponentFilterBuilder
         componentFilter = buildComponentFilter(builder)
     )
 }
-
-internal expect val SUPPORTS_LOCAL_REPOSITORY: Boolean
 
 internal expect fun isRemoteRepositoryUrl(url: String): Boolean
 
@@ -480,7 +479,7 @@ public object DefaultRepositories {
      * Represents the Maven Local repository. Unsupported on JS.
      */
     public val mavenLocal: Repository
-        get() = if (SUPPORTS_LOCAL_REPOSITORY) {
+        get() = if (BuildConfig.SUPPORTS_LOCAL_REPOSITORY) {
             MavenLocal
         } else {
             throw UnsupportedOperationException("Local repository not supported on this platform")
@@ -493,6 +492,6 @@ public object DefaultRepositories {
         add(mavenCentral)
         add(google)
         add(gradlePlugins)
-        if (SUPPORTS_LOCAL_REPOSITORY) add(mavenLocal)
+        if (BuildConfig.SUPPORTS_LOCAL_REPOSITORY) add(mavenLocal)
     }
 }

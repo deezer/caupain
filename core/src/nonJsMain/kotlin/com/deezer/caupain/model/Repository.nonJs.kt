@@ -32,8 +32,6 @@ import com.deezer.caupain.internal.uri.toLocalPath
 import okio.FileSystem
 import okio.Path
 
-internal actual val SUPPORTS_LOCAL_REPOSITORY: Boolean = true
-
 internal actual val Repository.rootPath: Path?
     get() = try {
         Uri(url).toLocalPath()
