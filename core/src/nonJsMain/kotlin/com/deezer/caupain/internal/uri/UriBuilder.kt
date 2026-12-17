@@ -60,10 +60,10 @@ internal class UriBuilder {
 
     fun build(): Uri =
         Uri(
-            scheme,
-            rawAuthority,
-            host,
-            rawPath,
-            rawSchemeSpecificPart,
+            scheme = scheme,
+            rawAuthority = rawAuthority,
+            host = host,
+            rawPath = rawPath,
+            rawSchemeSpecificPart = rawSchemeSpecificPart,
         )
 }

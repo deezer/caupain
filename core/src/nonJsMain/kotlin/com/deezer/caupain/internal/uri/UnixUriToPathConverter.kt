@@ -61,7 +61,7 @@ internal object UnixUriToPathConverter : UriToPathConverter {
             "URI is not absolute"
         }
         val rawPath = rawPath
-        require(rawPath != null) {
+        requireNotNull(rawPath) {
             "URI is not hierarchical"
         }
         requireSchemeIs(SCHEME_FILE)
@@ -89,8 +89,8 @@ internal object UnixUriToPathConverter : UriToPathConverter {
 
                     val c1 = rawPath[index++]
                     val c2 = rawPath[index++]
-                    (decode(c1) shl 4 or decode(c2)).toByte().also {
-                        require(it.toInt() != 0) {
+                    (decode(c1) shl 4 or decode(c2)).toByte().also { char ->
+                        require(char.toInt() != 0) {
                             "Nul character not allowed"
                         }
                     }
@@ -144,12 +144,8 @@ internal object UnixUriToPathConverter : UriToPathConverter {
     /**
      * Converts an URI which doesn't start with `file:///`.
      */
-    private fun Uri.absoluteToNioPath(): Path {
-        val uriPath = path
-        check(uriPath != null)
-
-        return fromUriPath(uriPath).normalizeUnixPath().toPath()
-    }
+    private fun Uri.absoluteToNioPath(): Path =
+        fromUriPath(checkNotNull(path)).normalizeUnixPath().toPath()
 
     private fun String.normalizeUnixPath(): String {
         val doubleSlashIndex = indexOf("//")

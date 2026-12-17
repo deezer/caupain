@@ -41,7 +41,13 @@ internal class UriParser(private val rawUri: String) {
                 failExpecting("scheme name", 0)
             }
             checkChar(0, L_ALPHA, H_ALPHA, "scheme name")
-            checkChars(1, index, L_SCHEME, H_SCHEME, "scheme name")
+            checkChars(
+                startIndex = 1,
+                endIndex = index,
+                lowMask = L_SCHEME,
+                highMask = H_SCHEME,
+                what = "scheme name"
+            )
             builder.withScheme(rawUri.substring(0, index))
             index++ // Skip ':'
             if (at(index, length, SLASH)) {
@@ -53,11 +59,11 @@ internal class UriParser(private val rawUri: String) {
                     index
                 )
                 checkChars(
-                    index,
-                    q,
-                    L_URIC,
-                    H_URIC,
-                    "opaque part"
+                    startIndex = index,
+                    endIndex = q,
+                    lowMask = L_URIC,
+                    highMask = H_URIC,
+                    what = "opaque part"
                 )
                 builder.withRawSchemeSpecificPart(rawUri.substring(index, q))
                 q
@@ -67,7 +73,13 @@ internal class UriParser(private val rawUri: String) {
         }
 
         if (at(index, length, '#')) {
-            checkChars(index + 1, length, L_URIC, H_URIC, "fragment")
+            checkChars(
+                startIndex = index + 1,
+                endIndex = length,
+                lowMask = L_URIC,
+                highMask = H_URIC,
+                what = "fragment"
+            )
             val fragment = rawUri.substring(index + 1, length)
             fail("URI fragments (\"$fragment\") are not supported", index)
         }
@@ -103,14 +115,26 @@ internal class UriParser(private val rawUri: String) {
         }
 
         var q = scan(index, n, "?#") // DEVIATION: May be empty
-        checkChars(index, q, L_PATH, H_PATH, "path")
+        checkChars(
+            startIndex = index,
+            endIndex = q,
+            lowMask = L_PATH,
+            highMask = H_PATH,
+            what = "path"
+        )
         builder.withRawPath(rawUri.substring(index, q))
         index = q
 
         if (at(index, n, '?')) {
             index++
             q = scan(index, n, "#")
-            checkChars(index, q, L_URIC, H_URIC, "query")
+            checkChars(
+                startIndex = index,
+                endIndex = q,
+                lowMask = L_URIC,
+                highMask = H_URIC,
+                what = "query"
+            )
             index = q
         }
 
@@ -184,6 +208,7 @@ internal class UriParser(private val rawUri: String) {
     @Suppress(
         "CyclomaticComplexMethod",
         "NestedBlockDepth",
+        "LongMethod",
     )
     private fun parseServer(startIndex: Int, n: Int): Int {
         var index = startIndex
@@ -191,7 +216,13 @@ internal class UriParser(private val rawUri: String) {
         // userinfo
         var q = scan(index, n, "/?#", "@")
         if (q >= index && at(q, n, '@')) {
-            checkChars(index, q, L_USERINFO, H_USERINFO, "user info")
+            checkChars(
+                startIndex = index,
+                endIndex = q,
+                lowMask = L_USERINFO,
+                highMask = H_USERINFO,
+                what = "user info"
+            )
             index = q + 1 // Skip '@'
         }
 
@@ -211,7 +242,13 @@ internal class UriParser(private val rawUri: String) {
                         fail("scope id expected")
                     }
 
-                    checkChars(r + 1, q, L_SCOPE_ID, H_SCOPE_ID, "scope id")
+                    checkChars(
+                        startIndex = r + 1,
+                        endIndex = q,
+                        lowMask = L_SCOPE_ID,
+                        highMask = H_SCOPE_ID,
+                        what = "scope id"
+                    )
                 } else {
                     parseIPv6Reference(index, q)
                 }
@@ -235,11 +272,11 @@ internal class UriParser(private val rawUri: String) {
             q = scan(index, n, "/")
             if (q > index) {
                 checkChars(
-                    index,
-                    q,
-                    L_DIGIT,
-                    H_DIGIT,
-                    "port number"
+                    startIndex = index,
+                    endIndex = q,
+                    lowMask = L_DIGIT,
+                    highMask = H_DIGIT,
+                    what = "port number"
                 )
                 index = q
             }
@@ -300,7 +337,7 @@ internal class UriParser(private val rawUri: String) {
             return -1
         }
 
-        if (index in (startIndex + 1) until n) {
+        if (index in startIndex + 1 until n) {
             // IPv4 address is followed by something - check that
             // it's a ":" as this is the only valid character to
             // follow an address.
@@ -577,8 +614,13 @@ internal class UriParser(private val rawUri: String) {
         lowMask: Long,
         highMask: Long,
         what: String
-    ) =
-        checkChars(index, index + 1, lowMask, highMask, what)
+    ) = checkChars(
+        startIndex = index,
+        endIndex = index + 1,
+        lowMask = lowMask,
+        highMask = highMask,
+        what = what
+    )
 
     @Suppress("MagicNumber")
     private fun scanByte(startIndex: Int, n: Int): Int {

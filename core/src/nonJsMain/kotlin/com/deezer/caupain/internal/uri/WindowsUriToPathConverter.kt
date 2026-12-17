@@ -108,7 +108,7 @@ internal object WindowsUriToPathConverter : UriToPathConverter {
             "URI is not absolute"
         }
         var uriPath = path
-        require(uriPath != null) {
+        requireNotNull(uriPath) {
             "URI is not hierarchical"
         }
         requireSchemeIs(SCHEME_FILE)
@@ -120,7 +120,7 @@ internal object WindowsUriToPathConverter : UriToPathConverter {
         val auth = authority
         if (!auth.isNullOrEmpty()) {
             var host = host
-            require(host != null) {
+            requireNotNull(host) {
                 "URI authority component has undefined host"
             }
 

@@ -373,9 +373,7 @@ internal suspend inline fun <reified T, R> Repository.retrieveResource(
                 throw FileNotFoundException("Path $resourcePath does not exist")
             }
             fileSystem.read(resourcePath) {
-                DefaultXml
-                    .decodeFromSource<T>(asKotlinxIoRawSource().buffered())
-                    .let(transform)
+                transform(DefaultXml.decodeFromSource<T>(asKotlinxIoRawSource().buffered()))
                     ?: default
             }
         } catch (e: CancellationException) {
@@ -417,9 +415,7 @@ internal suspend inline fun <reified T, R> Repository.retrieveResource(
                 throw FileNotFoundException("Path $resourcePath does not exist")
             }
             fileSystem.read(resourcePath) {
-                DefaultXml
-                    .decodeFromSource<T>(asKotlinxIoRawSource().buffered())
-                    .let(transform)
+                transform(DefaultXml.decodeFromSource<T>(asKotlinxIoRawSource().buffered()))
             }
         }
     }
