@@ -28,15 +28,16 @@ package com.deezer.caupain.resolver
 import com.deezer.caupain.internal.HttpException
 import com.deezer.caupain.internal.IODispatcher
 import com.deezer.caupain.internal.mapError
-import com.deezer.caupain.internal.processRequest
+import com.deezer.caupain.model.DefaultMavenLocalResolver
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
+import com.deezer.caupain.model.MavenLocalResolver
 import com.deezer.caupain.model.Repository
-import com.deezer.caupain.model.executeRepositoryRequest
 import com.deezer.caupain.model.group
 import com.deezer.caupain.model.maven.Metadata
 import com.deezer.caupain.model.maven.Versioning
 import com.deezer.caupain.model.name
+import com.deezer.caupain.model.retrieveResource
 import com.deezer.caupain.serialization.xml.DefaultXml
 import dev.drewhamilton.poko.Poko
 import io.ktor.client.HttpClient
@@ -45,10 +46,11 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.appendPathSegments
 import io.ktor.serialization.kotlinx.serialization
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import okio.FileNotFoundException
+import okio.FileSystem
 
 /**
  * Allows to find all available versions for a specific dependency
@@ -67,13 +69,18 @@ public interface AvailableVersionsResolver : AutoCloseable {
  * Creates a new [AvailableVersionsResolver].
  */
 public fun AvailableVersionsResolver(
+    fileSystem: FileSystem,
     ioDispatcher: CoroutineDispatcher = IODispatcher,
+    mavenLocalResolver: MavenLocalResolver = DefaultMavenLocalResolver,
 ): AvailableVersionsResolver = DefaultAvailableVersionsResolver(
+    fileSystem = fileSystem,
     ioDispatcher = ioDispatcher,
+    mavenLocalResolver = mavenLocalResolver,
     manageHttpClient = true,
 )
 
 internal class DefaultAvailableVersionsResolver(
+    private val fileSystem: FileSystem,
     private val httpClient: HttpClient = HttpClient {
         install(ContentNegotiation) {
             serialization(ContentType.Any, DefaultXml)
@@ -89,6 +96,7 @@ internal class DefaultAvailableVersionsResolver(
         }
     },
     private val ioDispatcher: CoroutineDispatcher,
+    private val mavenLocalResolver: MavenLocalResolver,
     private val manageHttpClient: Boolean = false,
 ) : AvailableVersionsResolver {
 
@@ -99,11 +107,22 @@ internal class DefaultAvailableVersionsResolver(
             return Result.failure(InvalidDependencyException(group, name))
         }
         return withContext(ioDispatcher) {
-            httpClient
-                .processRequest<Metadata, Versioning>(transform = { it.versioning }) {
-                    executeRepositoryRequest(request.repository) {
-                        appendPathSegments(group.split('.'))
-                        appendPathSegments(name, "maven-metadata.xml")
+            retrieveMetadata(
+                repository = request.repository,
+                group = group,
+                name = name,
+                metadataFileName = "maven-metadata.xml"
+            )
+                .recoverCatching { e ->
+                    if (e is FileNotFoundException && !request.repository.isRemote) {
+                        retrieveMetadata(
+                            repository = request.repository,
+                            group = group,
+                            name = name,
+                            metadataFileName = "maven-metadata-local.xml"
+                        ).getOrThrow()
+                    } else {
+                        throw e
                     }
                 }
                 .map { versioning ->
@@ -114,7 +133,11 @@ internal class DefaultAvailableVersionsResolver(
                     )
                 }
                 .mapError { error ->
-                    if (error is HttpException && error.status == HttpStatusCode.NotFound) {
+                    if (
+                        error is HttpException
+                        && error.status == HttpStatusCode.NotFound
+                        || error is FileNotFoundException
+                    ) {
                         DependencyNotFoundException(
                             dependency = request.dependency,
                             repository = request.repository,
@@ -124,6 +147,23 @@ internal class DefaultAvailableVersionsResolver(
                         error
                     }
                 }
+        }
+    }
+
+    private suspend fun retrieveMetadata(
+        repository: Repository,
+        group: String,
+        name: String,
+        metadataFileName: String,
+    ): Result<Versioning> {
+        return repository.retrieveResource<Metadata, Versioning>(
+            fileSystem = fileSystem,
+            httpClient = httpClient,
+            mavenLocalResolver = mavenLocalResolver,
+            transform = { it.versioning }
+        ) {
+            appendPathSegments(group.split('.'))
+            appendPathSegments(name, metadataFileName)
         }
     }
 
@@ -161,7 +201,7 @@ private class InvalidDependencyException(group: String?, name: String?) :
 public class DependencyNotFoundException(
     dependency: Dependency,
     repository: Repository,
-    cause: Throwable?,
+    cause: Throwable? = null,
 ) : Exception(
     /* message */
     "Dependency ${dependency.moduleId} not found in repository with url ${repository.url}",

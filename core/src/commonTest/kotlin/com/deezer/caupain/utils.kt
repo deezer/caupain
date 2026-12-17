@@ -25,9 +25,16 @@
 package com.deezer.caupain
 
 import com.deezer.caupain.model.GradleDependencyVersion
+import com.deezer.caupain.model.MavenLocalResolver
 import com.deezer.caupain.model.versionCatalog.Version
+import okio.Path
 import kotlin.test.assertIs
 import kotlin.test.fail
+
+/** [MavenLocalResolver] that never finds a maven local repository */
+internal object NoMavenLocalResolver : MavenLocalResolver {
+    override fun resolveMavenLocalRepositoryPath(): Path? = null
+}
 
 internal fun String.toStaticVersion() =
     GradleDependencyVersion(this) as GradleDependencyVersion.Static

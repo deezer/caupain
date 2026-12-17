@@ -24,6 +24,7 @@
 
 package com.deezer.caupain.resolver
 
+import com.deezer.caupain.NoMavenLocalResolver
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
 import com.deezer.caupain.model.Logger
@@ -59,6 +60,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlinx.serialization.encodeToString
+import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -67,6 +69,8 @@ import kotlin.test.assertNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MavenInfoResolverTest {
+    private val fileSystem = FakeFileSystem()
+
     private lateinit var engine: MockEngine
 
     private val testDispatcher = UnconfinedTestDispatcher()
@@ -85,6 +89,8 @@ class MavenInfoResolverTest {
                 ?: respond("Not found", HttpStatusCode.NotFound)
         }
         resolver = DefaultMavenInfoResolver(
+            fileSystem = fileSystem,
+            mavenLocalResolver = NoMavenLocalResolver,
             httpClient = HttpClient(engine) {
                 install(ContentNegotiation) {
                     serialization(ContentType.Any, DefaultXml)
@@ -115,6 +121,8 @@ class MavenInfoResolverTest {
     fun teardown() {
         engine.close()
         hasError = false
+        fileSystem.checkNoOpenFiles()
+        fileSystem.close()
     }
 
     @Test
