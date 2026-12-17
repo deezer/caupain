@@ -25,6 +25,7 @@
 
 package com.deezer.caupain.resolver
 
+import com.deezer.caupain.internal.DefaultFileSystem
 import com.deezer.caupain.internal.HttpException
 import com.deezer.caupain.internal.IODispatcher
 import com.deezer.caupain.internal.mapError
@@ -69,7 +70,7 @@ public interface AvailableVersionsResolver : AutoCloseable {
  * Creates a new [AvailableVersionsResolver].
  */
 public fun AvailableVersionsResolver(
-    fileSystem: FileSystem,
+    fileSystem: FileSystem = DefaultFileSystem,
     ioDispatcher: CoroutineDispatcher = IODispatcher,
     mavenLocalResolver: MavenLocalResolver = DefaultMavenLocalResolver,
 ): AvailableVersionsResolver = DefaultAvailableVersionsResolver(
