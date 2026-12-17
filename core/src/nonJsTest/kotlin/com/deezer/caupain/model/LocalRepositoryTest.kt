@@ -24,8 +24,8 @@
 
 package com.deezer.caupain.model
 
+import com.deezer.caupain.internal.absoluteTestPath
 import com.deezer.caupain.internal.uri.Uri
-import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,7 +38,7 @@ class LocalRepositoryTest {
     @Test
     fun testLocalRepositoryIsNotRemote() {
         val fileSystem = FakeFileSystem()
-        val path = "/local/repo".toPath()
+        val path = absoluteTestPath("/local/repo")
         fileSystem.createDirectories(path)
         val repository = Repository(fileSystem, path)
         assertFalse(repository.isRemote)
@@ -59,7 +59,7 @@ class LocalRepositoryTest {
     @Test
     fun testLocalRepositoryKeepsComponentFilter() {
         val filter = buildComponentFilter { include("com.example") }
-        val repository = Repository(FakeFileSystem(), "/local/repo".toPath(), filter)
+        val repository = Repository(FakeFileSystem(), absoluteTestPath("/local/repo"), filter)
         assertTrue(Dependency.Library(module = "com.example:lib") in repository)
         assertFalse(Dependency.Library(module = "com.other:lib") in repository)
     }

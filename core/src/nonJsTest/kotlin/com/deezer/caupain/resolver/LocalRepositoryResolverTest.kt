@@ -24,6 +24,7 @@
 
 package com.deezer.caupain.resolver
 
+import com.deezer.caupain.internal.absoluteTestPath
 import com.deezer.caupain.model.DefaultRepositories
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
@@ -44,7 +45,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.encodeToString
 import okio.Path
-import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -59,8 +59,8 @@ class LocalRepositoryResolverTest {
 
     private val fileSystem = FakeFileSystem()
     private val testDispatcher = UnconfinedTestDispatcher()
-    private val localRoot = "/local/repo".toPath()
-    private val mavenLocalRoot = "/home/.m2/repository".toPath()
+    private val localRoot = absoluteTestPath("/local/repo")
+    private val mavenLocalRoot = absoluteTestPath("/home/.m2/repository")
 
     private var mavenLocalPath: Path? = mavenLocalRoot
 
