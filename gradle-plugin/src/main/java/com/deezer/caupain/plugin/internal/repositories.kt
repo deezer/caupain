@@ -50,7 +50,7 @@ import com.deezer.caupain.model.Credentials as ModelCredentials
 import com.deezer.caupain.model.HeaderCredentials as ModelHeaderCredentials
 import com.deezer.caupain.model.PasswordCredentials as ModelPasswordCredentials
 
-private val ACCEPTED_SCHEMES = setOf("http", "https")
+private val ACCEPTED_SCHEMES = setOf("file", "http", "https")
 
 internal fun RepositoryHandler.toRepositories(
     objects: ObjectFactory,

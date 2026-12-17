@@ -238,6 +238,35 @@ class CaupainPluginTest {
     }
 
     @Test
+    fun testLocalRepository(
+        @TestParameter gradleVersion: GradleVersion = testValuesIn(GRADLE_TESTED_VERSIONS)
+    ) {
+        // Local repository containing the only available metadata for core-ktx
+        val localRepository = tempFolder.newFolder("local-repo")
+        val coreKtxDir = File(localRepository, "androidx/core/core-ktx").apply { mkdirs() }
+        File(coreKtxDir, "maven-metadata.xml").writeText(CORE_KTX_METADATA.trim())
+        File(coreKtxDir, "1.17.0").apply { mkdirs() }
+            .resolve("core-ktx-1.17.0.pom")
+            .writeText(CORE_KTX_POM.trim())
+        val project = createProject(
+            filteredRepositoryUrl = localRepository.toURI().toString(),
+        )
+        val result = build(
+            gradleVersion = gradleVersion,
+            projectDir = project.rootDir,
+            ":checkDependencyUpdates",
+            "--stacktrace",
+            gradleServicesBaseUrlPropertyArgument,
+        )
+        assertEquals(TaskOutcome.SUCCESS, result.task(":checkDependencyUpdates")?.outcome)
+        // core-ktx is not available in any remote repository, so the update can only come from
+        // the local one
+        val json = jsonOutputFile.readText()
+        assertContains(json, "androidx.core")
+        assertContains(json, "1.17.0")
+    }
+
+    @Test
     fun testDoNotCheckSelfUpdates(
         @TestParameter gradleVersion: GradleVersion = testValuesIn(GRADLE_TESTED_VERSIONS)
     ) {

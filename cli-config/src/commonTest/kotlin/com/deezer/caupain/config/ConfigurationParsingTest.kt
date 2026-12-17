@@ -25,6 +25,7 @@
 package com.deezer.caupain.config
 
 import com.deezer.caupain.config.model.Configuration
+import com.deezer.caupain.config.model.DefaultRepository
 import com.deezer.caupain.config.serialization.DefaultToml
 import com.deezer.caupain.model.DefaultRepositories
 import com.deezer.caupain.model.Filter
@@ -41,6 +42,8 @@ import okio.Path.Companion.toPath
 import org.intellij.lang.annotations.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import com.deezer.caupain.config.model.Repository as ConfigRepository
 
 class ConfigurationParsingTest {
 
@@ -135,7 +138,38 @@ class ConfigurationParsingTest {
         )
         assertEquals(true, result.doNotCheckSelfUpdates)
     }
+
+    @Test
+    fun testLocalRepositoriesParsing() {
+        val result = DefaultToml.decodeFromString<Configuration>(LOCAL_REPOSITORIES_CONFIGURATION)
+        val repositories = assertNotNull(result.repositories)
+        assertEquals(3, repositories.size)
+        // Not converted to model here, since local repositories are unsupported on some platforms
+        assertEquals(
+            expected = ConfigRepository.Default(DefaultRepository.MAVEN_LOCAL),
+            actual = repositories[0]
+        )
+        assertEquals(DefaultRepositories.google, repositories[1].toModel())
+        assertEquals(
+            expected = Repository(url = "file:///path/to/local/repo"),
+            actual = repositories[2].toModel()
+        )
+        assertEquals(
+            expected = listOf<ConfigRepository>(ConfigRepository.Default(DefaultRepository.MAVEN_LOCAL)),
+            actual = result.pluginRepositories
+        )
+    }
 }
+
+@Language("TOML")
+private val LOCAL_REPOSITORIES_CONFIGURATION = """
+repositories = [
+    "mavenLocal",
+    "google",
+    { url = "file:///path/to/local/repo" }
+]
+pluginRepositories = [ "mavenLocal" ]
+""".trimIndent()
 
 @Language("TOML")
 private val CONFIGURATION = """

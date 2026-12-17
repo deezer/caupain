@@ -139,16 +139,17 @@ If present, configuration in the file will override command line options.
 
 ```toml
 # Configures the Maven repositories where the dependencies are hosted.
-# If none are specified, the default repositories "google" and "mavenCentral" are used.
+# If none are specified, the default repositories "mavenCentral", "google" and "mavenLocal" are used.
 # Repositories are queried in the order they are specified.
 repositories = [ 
-    "mavenCentral", # Default repositories "google", "mavenCentral" and "gradlePluginPortal" are provided as shortcuts
+    "mavenCentral", # Default repositories "google", "mavenCentral", "gradlePluginPortal" and "mavenLocal" are provided as shortcuts
+    { url = "file:///path/to/local/repo" }, # Local repositories are supported through "file" URLs
     { url = "http://www.your.repo/maven" }, # You can also specify a custom repository
     { url = "http://www.your.secure.repo/maven", user = "my-user", password = "my-password" }, # You can also specify password credentials
     { url = "http://www.your.secure.repo/maven", authHeaderName = "my-header-name", authHeaderValue = "my-header-value" } # Or header credentials
 ]
 # Configures the Maven repositories where the plugins are hosted.
-# If none are specified, the default repositories "gradlePluginPortal", "google" and "mavenCentral" are used.
+# If none are specified, the default repositories "gradlePluginPortal", "mavenCentral", "google" and "mavenLocal" are used.
 # Repositories are queried in the order they are specified.
 # Syntax is the same as for the "repositories" key.
 pluginRepositories = [ "google" ]
@@ -221,6 +222,11 @@ doNotCheckSelfUpdates = true
 # Whether to include up-to-date dependencies in the final report. Default is false
 reportUpToDateDependencies = true
 ```
+
+#### Local repositories
+
+Local Maven repositories can be used through the `mavenLocal` shortcut (which resolves to
+`~/.m2/repository`) or through a `file:` URL. Credentials are ignored for local repositories.
 
 #### Repository component filtering
 

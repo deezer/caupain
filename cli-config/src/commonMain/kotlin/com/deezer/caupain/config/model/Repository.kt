@@ -24,6 +24,7 @@
 
 package com.deezer.caupain.config.model
 
+import com.deezer.caupain.model.DefaultRepositories
 import com.deezer.caupain.model.HeaderCredentials
 import com.deezer.caupain.model.PasswordCredentials
 import com.deezer.caupain.model.buildComponentFilter
@@ -91,13 +92,21 @@ sealed interface Repository {
 data class PackageSpec(val group: String, val name: String? = null)
 
 @Serializable
-enum class DefaultRepository(val repository: ModelRepository) {
+enum class DefaultRepository(private val provider: () -> ModelRepository) {
     @SerialName("google")
-    GOOGLE(com.deezer.caupain.model.DefaultRepositories.google),
+    GOOGLE({ DefaultRepositories.google }),
 
     @SerialName("mavenCentral")
-    MAVEN_CENTRAL(com.deezer.caupain.model.DefaultRepositories.mavenCentral),
+    MAVEN_CENTRAL({ DefaultRepositories.mavenCentral }),
 
     @SerialName("gradlePluginPortal")
-    GRADLE_PLUGINS(com.deezer.caupain.model.DefaultRepositories.gradlePlugins),
+    GRADLE_PLUGINS({ DefaultRepositories.gradlePlugins }),
+
+    // Lazy, because the local repository is not supported on all platforms (e.g. JS) and would
+    // otherwise make the whole enum fail to initialize
+    @SerialName("mavenLocal")
+    MAVEN_LOCAL({ DefaultRepositories.mavenLocal });
+
+    val repository: ModelRepository
+        get() = provider()
 }

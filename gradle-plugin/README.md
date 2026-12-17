@@ -123,8 +123,10 @@ you can use the following syntax:
 repositories {
     // Defines the repositories for the dependencies
     libraries {
-        // Default repositories "google", "mavenCentral" and "gradlePluginPortal" are provided as shortcuts
+        // Default repositories "google", "mavenCentral", "gradlePluginPortal" and "mavenLocal" are provided as shortcuts
         repository(DefaultRepositories.google)
+        // Local repositories are supported through "file" URLs
+        repository("file:///path/to/local/repo")
         // You can also specify a custom repository
         repository("https://www.example.com/maven2")
         // With optional password credentials
@@ -146,6 +148,13 @@ repositories {
 ```
 
 Repositories are queried in the order they are specified.
+
+#### Local repositories
+
+Local Maven repositories are supported, either through `DefaultRepositories.mavenLocal` (which
+resolves to `~/.m2/repository`) or through any `file:` URL. If you use `mavenLocal()` or
+`maven("file:///...")` in your Gradle repositories, they are picked up automatically when you
+don't override the repositories. Credentials are ignored for local repositories.
 
 #### Repository component filtering
 
