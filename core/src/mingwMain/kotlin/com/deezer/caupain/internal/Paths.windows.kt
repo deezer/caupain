@@ -28,19 +28,37 @@
 package com.deezer.caupain.internal
 
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.allocArray
+import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.toKString
 import okio.Path
 import okio.Path.Companion.toPath
 import platform.posix.getenv
+import platform.windows.CSIDL_PROFILE
+import platform.windows.MAX_PATH
+import platform.windows.S_OK
+import platform.windows.SHGetFolderPathW
+import platform.windows.WCHARVar
 
 internal actual val HOME_DIR: Path?
-    get() = getenv("USERPROFILE")?.toKString()?.toPath()
-        ?: run {
-            val homeDrive = getenv("HOMEDRIVE")?.toKString()
-            val homePath = getenv("HOMEPATH")?.toKString()
-            if (homeDrive != null && homePath != null) {
-                (homeDrive + homePath).toPath()
-            } else {
-                null
-            }
-        }
+    get() = profileFolder() ?: envHomeDir()
+
+/**
+ * Asks the Windows shell for the user profile folder, which is more reliable than environment
+ * variables (that can be missing or overridden).
+ */
+private fun profileFolder(): Path? = memScoped {
+    val buffer = allocArray<WCHARVar>(MAX_PATH)
+    if (SHGetFolderPathW(null, CSIDL_PROFILE, null, 0u, buffer) == S_OK) {
+        buffer.toKString().takeIf { it.isNotEmpty() }?.toPath()
+    } else {
+        null
+    }
+}
+
+private fun envHomeDir(): Path? = getenv("USERPROFILE")?.toKString()?.toPath()
+    ?: run {
+        val homeDrive = getenv("HOMEDRIVE")?.toKString()
+        val homePath = getenv("HOMEPATH")?.toKString()
+        if (homeDrive != null && homePath != null) (homeDrive + homePath).toPath() else null
+    }
