@@ -28,6 +28,11 @@ PAGES = {
 ASSET_EXTS = {".png", ".svg", ".jpg", ".jpeg", ".gif", ".webp"}
 LINK = re.compile(r"(!?\[[^\]]*\]\()([^)\s]+)((?:\s+\"[^\"]*\")?\))")
 FENCE = re.compile(r"^\s*(```|~~~)")
+# Bare "#123" references (GitHub links them automatically, the site does not). Only matched after
+# whitespace or "(", so the text of existing links such as "[#123](...)" is left alone.
+ISSUE_REF = re.compile(r"(?<=[\s(])#(\d+)\b")
+# Pages whose issue/PR references are turned into links
+ISSUE_REF_SOURCES = {"CHANGELOG.md"}
 
 
 def rewrite(source: str, text: str, assets: set) -> str:
@@ -39,6 +44,9 @@ def rewrite(source: str, text: str, assets: set) -> str:
             in_fence = not in_fence
         if not in_fence:
             line = LINK.sub(lambda m: m.group(1) + fix(m.group(2), src_dir, page, assets) + m.group(3), line)
+            if source in ISSUE_REF_SOURCES:
+                # /pull/N redirects to /issues/N when N is an issue
+                line = ISSUE_REF.sub(lambda m: f"[#{m.group(1)}]({REPO_URL}/pull/{m.group(1)})", line)
         out.append(line)
     return "\n".join(out)
 
