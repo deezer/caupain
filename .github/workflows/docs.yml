@@ -1,0 +1,113 @@
+name: Documentation
+
+# The guides are built from the Markdown files of the repository (main branch). The API reference
+# (Dokka) is built from the sources of the latest release tag, and is rebuilt when a new tag is pushed.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*.*.*" ]
+    paths:
+      - '*.md'
+      - '*/README.md'
+      - '*.png'
+      - '*.svg'
+      - 'website/**'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - '*.md'
+      - '*/README.md'
+      - 'website/**'
+      - '.github/workflows/docs.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version-file: website/.python-version
+          cache: pip
+          cache-dependency-path: website/requirements.txt
+      - name: Install Zensical
+        run: pip install -r website/requirements.txt
+      - name: Assemble pages from the READMEs
+        run: python website/prepare.py
+      - name: Build site
+        working-directory: website
+        run: zensical build --clean
+      - name: Find latest release tag
+        if: github.event_name != 'pull_request'
+        id: release
+        run: |
+          tag=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Building the API reference from $tag"
+      - name: Checkout latest release
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.release.outputs.tag }}
+          path: release
+      - name: Set up JDK 17
+        if: github.event_name != 'pull_request'
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Setup gradle
+        if: github.event_name != 'pull_request'
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          build-root-directory: release
+      - name: Konan cache
+        if: github.event_name != 'pull_request'
+        uses: ./.github/actions/konan-cache
+        with:
+          job-type: 'build'
+      - name: Build API reference
+        if: github.event_name != 'pull_request'
+        working-directory: release
+        # Modules without Dokka at the release tag are skipped, they will appear with the next release
+        run: |
+          for module in core gradle-plugin; do
+            if ./gradlew ":$module:dokkaGeneratePublicationHtml" --stacktrace --no-configuration-cache; then
+              mkdir -p "../website/site/api/$module"
+              cp -R "$module/build/dokka/html/." "../website/site/api/$module/"
+            else
+              echo "::warning::No API reference for $module at ${{ steps.release.outputs.tag }}"
+            fi
+          done
+      - name: Upload site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: website/site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

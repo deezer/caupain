@@ -8,3 +8,7 @@ updates:
       actions-deps:
         patterns:
           - "*"
+  - package-ecosystem: "pip"
+    directory: "/website"
+    schedule:
+      interval: "weekly"
