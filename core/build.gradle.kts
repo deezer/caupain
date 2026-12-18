@@ -190,6 +190,19 @@ dokka {
     dokkaSourceSets.configureEach {
         documentedVisibilities(VisibilityModifier.Public)
         suppressedFiles.from(project.layout.buildDirectory.dir("generated-src"))
+        // Link the types of the public API that come from other libraries to their documentation
+        externalDocumentationLinks.register("okio") {
+            url("https://lysine.dev/okio/3.x/")
+        }
+        externalDocumentationLinks.register("kotlinx.coroutines") {
+            url("https://kotlinlang.org/api/kotlinx.coroutines/")
+        }
+        externalDocumentationLinks.register("kotlinx.serialization") {
+            url("https://kotlinlang.org/api/kotlinx.serialization/")
+        }
+        externalDocumentationLinks.register("ktor") {
+            url("https://api.ktor.io/")
+        }
         sourceLink {
             localDirectory.set(rootDir)
             val ref = version

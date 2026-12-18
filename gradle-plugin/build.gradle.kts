@@ -4,6 +4,7 @@ import com.vanniktech.maven.publish.GradlePublishPlugin
 import dev.detekt.gradle.Detekt
 import org.gradle.plugin.compatibility.compatibility
 import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
+import org.jetbrains.dokka.gradle.tasks.DokkaGeneratePublicationTask
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
@@ -32,10 +33,43 @@ kotlin {
     abiValidation()
 }
 
+evaluationDependsOn(projects.core.path)
+val coreProject = project(projects.core.path)
+// Looked up by name: the Dokka plugin is loaded separately in each project, so its task class can't
+// be shared between them
+val coreDokka = coreProject.tasks.named("dokkaGeneratePublicationHtml")
+val coreDokkaOutput = coreProject.layout.buildDirectory.dir("dokka/html")
+// The API reference of core is published next to this one: the release one at api/core/ and the
+// snapshot one at api/snapshot/core/. The base URL of the site is given by the docs workflow
+// (-PdocsBaseUrl=...). Without it (local and publish builds), core is not linked.
+val coreDocsUrl = providers
+    .gradleProperty("docsBaseUrl")
+    .orNull
+    ?.let { baseUrl ->
+        val folder = if (version.toString().endsWith("-SNAPSHOT")) "snapshot/core" else "core"
+        "${baseUrl.trimEnd('/')}/api/$folder/"
+    }
+
 dokka {
     dokkaSourceSets.configureEach {
         documentedVisibilities(VisibilityModifier.Public)
         suppressedFiles.from(project.layout.buildDirectory.dir("generated"))
+        // Link the types of core to its API reference. The package list comes from the core docs
+        // generated in the same build, so the links always match this version and no network access
+        // is needed for it.
+        if (coreDocsUrl != null) {
+            externalDocumentationLinks.register("caupain-core") {
+                url(coreDocsUrl)
+                packageListUrl.set(
+                    coreDokkaOutput.map { it.file("core/package-list").asFile.toURI() }
+                )
+            }
+        }
+        // Link the types of the Gradle API used in the plugin DSL to the Gradle documentation
+        externalDocumentationLinks.register("gradle") {
+            url("https://docs.gradle.org/current/javadoc/")
+            packageListUrl("https://docs.gradle.org/current/javadoc/element-list")
+        }
         sourceLink {
             localDirectory.set(rootDir)
             val ref = version
@@ -46,6 +80,13 @@ dokka {
             remoteUrl("https://github.com/deezer/caupain/blob/$ref")
             remoteLineSuffix.set("#L")
         }
+    }
+}
+
+if (coreDocsUrl != null) {
+    tasks.withType<DokkaGeneratePublicationTask>().configureEach {
+        // The core package list is read while generating the docs
+        dependsOn(coreDokka)
     }
 }
 

@@ -1,7 +1,8 @@
 name: Documentation
 
 # The guides are built from the Markdown files of the repository (main branch). The API reference
-# (Dokka) is built from the sources of the latest release tag, and is rebuilt when a new tag is pushed.
+# (Dokka) is published twice: for the latest release tag (api/<module>/, rebuilt when a new tag is
+# pushed) and for the current main branch (api/snapshot/<module>/, rebuilt when sources change).
 on:
   workflow_dispatch:
   push:
@@ -13,6 +14,11 @@ on:
       - '*.png'
       - '*.svg'
       - 'website/**'
+      - 'core/src/**'
+      - 'gradle-plugin/src/**'
+      - 'core/build.gradle.kts'
+      - 'gradle-plugin/build.gradle.kts'
+      - 'gradle/libs.versions.toml'
       - '.github/workflows/docs.yml'
   pull_request:
     paths:
@@ -27,6 +33,10 @@ permissions:
 concurrency:
   group: pages
   cancel-in-progress: false
+
+env:
+  # Base URL of the published site, used for the links between the API references
+  DOCS_BASE_URL: https://research.deezer.com/caupain
 
 jobs:
   build:
@@ -84,11 +94,25 @@ jobs:
         # Modules without Dokka at the release tag are skipped, they will appear with the next release
         run: |
           for module in core gradle-plugin; do
-            if ./gradlew ":$module:dokkaGeneratePublicationHtml" --stacktrace --no-configuration-cache; then
+            if ./gradlew -PdocsBaseUrl="$DOCS_BASE_URL" ":$module:dokkaGeneratePublicationHtml" --stacktrace --no-configuration-cache; then
               mkdir -p "../website/site/api/$module"
               cp -R "$module/build/dokka/html/." "../website/site/api/$module/"
             else
               echo "::warning::No API reference for $module at ${{ steps.release.outputs.tag }}"
+            fi
+          done
+      - name: Build snapshot API reference
+        if: github.event_name != 'pull_request'
+        # Built from the current checkout (main). isSnapshot gives the docs a -SNAPSHOT version and
+        # source links that point to main. A failure here must not prevent the rest of the site from
+        # being deployed.
+        run: |
+          for module in core gradle-plugin; do
+            if ./gradlew -PisSnapshot=true -PdocsBaseUrl="$DOCS_BASE_URL" ":$module:dokkaGeneratePublicationHtml" --stacktrace --no-configuration-cache; then
+              mkdir -p "website/site/api/snapshot/$module"
+              cp -R "$module/build/dokka/html/." "website/site/api/snapshot/$module/"
+            else
+              echo "::warning::No snapshot API reference for $module"
             fi
           done
       - name: Upload site
