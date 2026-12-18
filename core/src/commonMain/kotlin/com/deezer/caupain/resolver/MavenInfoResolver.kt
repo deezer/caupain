@@ -24,20 +24,20 @@
 
 package com.deezer.caupain.resolver
 
-import com.deezer.caupain.internal.processRequest
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
 import com.deezer.caupain.model.Logger
+import com.deezer.caupain.model.MavenLocalResolver
 import com.deezer.caupain.model.Repository
-import com.deezer.caupain.model.executeRepositoryRequest
 import com.deezer.caupain.model.group
 import com.deezer.caupain.model.maven.MavenInfo
 import com.deezer.caupain.model.maven.Metadata
 import com.deezer.caupain.model.name
+import com.deezer.caupain.model.retrieveResource
 import io.ktor.client.HttpClient
-import io.ktor.http.appendPathSegments
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import okio.FileSystem
 
 internal interface MavenInfoResolver {
     suspend fun getMavenInfo(
@@ -49,6 +49,8 @@ internal interface MavenInfoResolver {
 
 internal class DefaultMavenInfoResolver(
     private val httpClient: HttpClient,
+    private val fileSystem: FileSystem,
+    private val mavenLocalResolver: MavenLocalResolver,
     private val ioDispatcher: CoroutineDispatcher,
     private val logger: Logger
 ) : MavenInfoResolver {
@@ -65,16 +67,19 @@ internal class DefaultMavenInfoResolver(
         val group = dependency.group ?: return null
         val name = dependency.name ?: return null
         val mavenInfo = withContext(ioDispatcher) {
-            httpClient.processRequest<MavenInfo?>(
-                default = null,
-                onRecoverableError = { error ->
-                    logger.error(
-                        "Unable to fetch maven info for $group:$name:$updatedVersion from ${repository.url}",
-                        error
-                    )
-                }
-            ) {
-                executeRepositoryRequest(repository) {
+            repository
+                .retrieveResource<MavenInfo?>(
+                    fileSystem = fileSystem,
+                    httpClient = httpClient,
+                    mavenLocalResolver = mavenLocalResolver,
+                    default = null,
+                    onRecoverableError = { error ->
+                        logger.error(
+                            "Unable to fetch maven info for $group:$name:$updatedVersion from ${repository.url}",
+                            error
+                        )
+                    }
+                ) {
                     appendPathSegments(group.split('.'))
                     appendPathSegments(
                         name,
@@ -82,7 +87,6 @@ internal class DefaultMavenInfoResolver(
                         "$name-$resolvedUpdatedVersion.pom"
                     )
                 }
-            }
         }
         // If this is a plugin, we need to find the real maven info by following the dependency
         return if (dependency is Dependency.Plugin && mavenInfo != null) {
@@ -114,19 +118,23 @@ internal class DefaultMavenInfoResolver(
         val group = dependency.group ?: return null
         val name = dependency.name ?: return null
         val snapshotMetadata = withContext(ioDispatcher) {
-            httpClient.processRequest<Metadata?>(
-                default = null,
-                onRecoverableError = { error ->
-                    logger.error(
-                        "Unable to fetch snapshot metadata for $group:$name:$updatedVersion from ${repository.url}",
-                        error
-                    )
-                }
-            ) {
-                executeRepositoryRequest(repository) {
-                    appendPathSegments(group.split('.'))
-                    appendPathSegments(name, updatedVersion.toString(), "maven-metadata.xml")
-                }
+            val metadata = retrieveSnapshotMetadata(
+                repository = repository,
+                group = group,
+                name = name,
+                updatedVersion = updatedVersion,
+                metadataFileName = "maven-metadata.xml"
+            )
+            if (metadata == null && !repository.isRemote) {
+                retrieveSnapshotMetadata(
+                    repository = repository,
+                    group = group,
+                    name = name,
+                    updatedVersion = updatedVersion,
+                    metadataFileName = "maven-metadata-local.xml"
+                )
+            } else {
+                metadata
             }
         }
         return snapshotMetadata
@@ -134,5 +142,29 @@ internal class DefaultMavenInfoResolver(
             ?.snapshotVersions
             ?.firstOrNull { it.extension == "pom" }
             ?.value as? GradleDependencyVersion.Static
+    }
+
+    private suspend fun retrieveSnapshotMetadata(
+        repository: Repository,
+        group: String,
+        name: String,
+        updatedVersion: GradleDependencyVersion.Snapshot,
+        metadataFileName: String,
+    ): Metadata? {
+        return repository.retrieveResource<Metadata?>(
+            fileSystem = fileSystem,
+            httpClient = httpClient,
+            default = null,
+            mavenLocalResolver = mavenLocalResolver,
+            onRecoverableError = { error ->
+                logger.error(
+                    "Unable to fetch snapshot metadata for $group:$name:$updatedVersion from ${repository.url}",
+                    error
+                )
+            }
+        ) {
+            appendPathSegments(group.split('.'))
+            appendPathSegments(name, updatedVersion.toString(), metadataFileName)
+        }
     }
 }

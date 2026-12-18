@@ -28,6 +28,7 @@ import com.deezer.caupain.internal.HttpException
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
 import com.deezer.caupain.model.Logger
+import com.deezer.caupain.model.MavenLocalResolver
 import com.deezer.caupain.model.Policy
 import com.deezer.caupain.model.Repository
 import com.deezer.caupain.model.versionCatalog.Version
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.transformWhile
+import okio.FileSystem
 
 /**
  * This checks Maven repositories for updated versions of a dependency.
@@ -99,7 +101,9 @@ public interface UpdatedVersionResolver {
 
 @Suppress("LongParameterList") // Needed for dependency injection
 internal class DefaultUpdatedVersionResolver(
+    fileSystem: FileSystem,
     httpClient: HttpClient,
+    mavenLocalResolver: MavenLocalResolver,
     private val repositories: List<Repository>,
     private val pluginRepositories: List<Repository>,
     private val logger: Logger,
@@ -108,12 +112,16 @@ internal class DefaultUpdatedVersionResolver(
     ioDispatcher: CoroutineDispatcher,
     verifyExistence: Boolean,
     mavenInfoResolver: MavenInfoResolver = DefaultMavenInfoResolver(
+        fileSystem = fileSystem,
         httpClient = httpClient,
+        mavenLocalResolver = mavenLocalResolver,
         ioDispatcher = ioDispatcher,
         logger = logger,
     ),
     versionsResolver: AvailableVersionsResolver = DefaultAvailableVersionsResolver(
+        fileSystem = fileSystem,
         httpClient = httpClient,
+        mavenLocalResolver = mavenLocalResolver,
         ioDispatcher = ioDispatcher,
     )
 ) : UpdatedVersionResolver {

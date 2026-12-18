@@ -129,6 +129,7 @@ class DependencyUpdateCheckerTest {
         checker = DefaultDependencyUpdateChecker(
             configuration = configuration,
             fileSystem = fileSystem,
+            mavenLocalResolver = NoMavenLocalResolver,
             httpClient = HttpClient(engine) {
                 install(ContentNegotiation) {
                     json(DefaultJson)
@@ -274,6 +275,7 @@ class DependencyUpdateCheckerTest {
         checker = DefaultDependencyUpdateChecker(
             configuration = configuration,
             fileSystem = fileSystem,
+            mavenLocalResolver = NoMavenLocalResolver,
             httpClient = HttpClient(engine) {
                 install(ContentNegotiation) {
                     json(DefaultJson)
@@ -325,6 +327,7 @@ class DependencyUpdateCheckerTest {
         checker = DefaultDependencyUpdateChecker(
             configuration = configuration,
             fileSystem = fileSystem,
+            mavenLocalResolver = NoMavenLocalResolver,
             httpClient = HttpClient(engine) {
                 install(ContentNegotiation) {
                     json(DefaultJson)
@@ -370,6 +373,7 @@ class DependencyUpdateCheckerTest {
         checker = DefaultDependencyUpdateChecker(
             configuration = configuration,
             fileSystem = fileSystem,
+            mavenLocalResolver = NoMavenLocalResolver,
             httpClient = HttpClient(engine) {
                 install(ContentNegotiation) {
                     json(DefaultJson)

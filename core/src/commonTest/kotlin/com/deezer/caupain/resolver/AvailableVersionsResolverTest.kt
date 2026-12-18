@@ -26,6 +26,7 @@
 package com.deezer.caupain.resolver
 
 import com.deezer.caupain.internal.HttpException
+import com.deezer.caupain.NoMavenLocalResolver
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
 import com.deezer.caupain.model.Repository
@@ -46,6 +47,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.encodeToString
+import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -57,6 +59,8 @@ import com.deezer.caupain.model.maven.Version as MavenVersion
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AvailableVersionsResolverTest {
+
+    private val fileSystem = FakeFileSystem()
 
     private lateinit var engine: MockEngine
     private lateinit var resolver: AvailableVersionsResolver
@@ -106,7 +110,9 @@ class AvailableVersionsResolverTest {
             }
         }
         resolver = DefaultAvailableVersionsResolver(
+            fileSystem = fileSystem,
             httpClient = httpClient,
+            mavenLocalResolver = NoMavenLocalResolver,
             ioDispatcher = testDispatcher
         )
     }
@@ -114,6 +120,8 @@ class AvailableVersionsResolverTest {
     @AfterTest
     fun teardown() {
         engine.close()
+        fileSystem.checkNoOpenFiles()
+        fileSystem.close()
     }
 
     @Test

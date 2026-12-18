@@ -24,6 +24,7 @@
 
 package com.deezer.caupain.resolver
 
+import com.deezer.caupain.NoMavenLocalResolver
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
 import com.deezer.caupain.model.Logger
@@ -48,6 +49,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
+import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -238,6 +240,8 @@ class UpdatedVersionResolverTest {
 
     private fun createResolver(verifyExistence: Boolean = false): DefaultUpdatedVersionResolver {
         return DefaultUpdatedVersionResolver(
+            fileSystem = FakeFileSystem(),
+            mavenLocalResolver = NoMavenLocalResolver,
             httpClient = HttpClient(MockEngine { respond("", HttpStatusCode.NotFound) }),
             repositories = listOf(SIGNED_REPOSITORY, BASE_REPOSITORY),
             pluginRepositories = listOf(BASE_REPOSITORY, SIGNED_REPOSITORY),

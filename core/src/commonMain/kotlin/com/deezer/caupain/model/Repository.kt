@@ -26,6 +26,9 @@
 package com.deezer.caupain.model
 
 import com.deezer.caupain.Serializable
+import com.deezer.caupain.core.BuildConfig
+import com.deezer.caupain.internal.processRequest
+import com.deezer.caupain.serialization.xml.DefaultXml
 import dev.drewhamilton.poko.Poko
 import io.ktor.client.HttpClient
 import io.ktor.client.request.HttpRequestBuilder
@@ -35,8 +38,15 @@ import io.ktor.client.request.url
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpHeaders
 import io.ktor.http.URLBuilder
+import io.ktor.http.appendPathSegments
+import kotlinx.coroutines.CancellationException
+import kotlinx.io.buffered
+import kotlinx.io.okio.asKotlinxIoRawSource
+import net.devrieze.xmlutil.serialization.kxio.decodeFromSource
+import okio.FileNotFoundException
+import okio.FileSystem
+import okio.Path
 import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.jvm.JvmName
 import kotlin.jvm.JvmOverloads
 
@@ -44,11 +54,17 @@ import kotlin.jvm.JvmOverloads
  * Maven repository
  *
  * @property url The URL of the repository.
- * @property credentials The credentials to use for authentication with the repository.
+ * @property credentials The credentials to use for authentication with the repository. Not used if
+ * [isRemote] is false
+ * @property isRemote whether the repository is remote or local
  */
 public interface Repository : Serializable {
     public val url: String
+
     public val credentials: Credentials?
+
+    public val isRemote: Boolean
+        get() = isRemoteRepositoryUrl(url)
 
     @Deprecated("Use credentials instead")
     public val user: String?
@@ -63,6 +79,8 @@ public interface Repository : Serializable {
      */
     public operator fun contains(dependency: Dependency): Boolean
 }
+
+internal expect val Repository.rootPath: Path?
 
 /**
  * Represents credentials for accessing a repository.
@@ -84,7 +102,6 @@ public interface Credentials : Serializable {
  * @property user The username for authentication.
  * @property password The password for authentication.
  */
-@OptIn(ExperimentalEncodingApi::class)
 @Poko
 public class PasswordCredentials(
     public val user: String,
@@ -166,6 +183,8 @@ public inline fun Repository.withComponentFilter(builder: ComponentFilterBuilder
     )
 }
 
+internal expect fun isRemoteRepositoryUrl(url: String): Boolean
+
 internal data class DefaultRepository(
     override val url: String,
     override val credentials: Credentials?,
@@ -179,6 +198,17 @@ internal data class DefaultRepository(
     companion object {
         private const val serialVersionUID = 1L
     }
+}
+
+internal object MavenLocal : Repository {
+
+    override val url: String = "file://mavenLocal"
+
+    override val credentials: Credentials? = null
+
+    override val isRemote: Boolean = false
+
+    override fun contains(dependency: Dependency): Boolean = true
 }
 
 /**
@@ -273,7 +303,6 @@ internal data class DefaultComponentFilter(
     }
 }
 
-@OptIn(ExperimentalEncodingApi::class)
 @Suppress("SuspendFunWithCoroutineScopeReceiver") // We need to use HttpClient as receiver
 internal suspend fun HttpClient.executeRepositoryRequest(
     repository: Repository,
@@ -281,6 +310,150 @@ internal suspend fun HttpClient.executeRepositoryRequest(
 ): HttpResponse = get(repository.url) {
     url(urlBuilder)
     repository.credentials?.run { configureAuthentication() }
+}
+
+internal class RepositoryRequestBuilder {
+    private val pathSegments = mutableListOf<String>()
+
+    fun appendPathSegment(segment: String) {
+        pathSegments.add(segment)
+    }
+
+    fun appendPathSegments(vararg segments: String) {
+        pathSegments.addAll(segments)
+    }
+
+    fun appendPathSegments(segments: Iterable<String>) {
+        pathSegments.addAll(segments)
+    }
+
+    fun applyTo(builder: URLBuilder) {
+        builder.appendPathSegments(pathSegments)
+    }
+
+    fun applyTo(rootPath: Path): Path {
+        var path = rootPath
+        for (segment in pathSegments) path /= segment
+        return path
+    }
+}
+
+@Suppress("LongParameterList") // All needed
+internal suspend inline fun <reified T, R> Repository.retrieveResource(
+    fileSystem: FileSystem,
+    httpClient: HttpClient,
+    mavenLocalResolver: MavenLocalResolver,
+    default: R,
+    transform: (T) -> R,
+    onRecoverableError: (Throwable) -> Unit = {},
+    buildRequest: RepositoryRequestBuilder.() -> Unit,
+): R {
+    val builder = RepositoryRequestBuilder().apply(buildRequest)
+    return if (isRemote) {
+        httpClient.processRequest<T, R>(
+            default = default,
+            transform = transform,
+            onRecoverableError = onRecoverableError,
+            executeRequest = {
+                executeRepositoryRequest(this@retrieveResource) {
+                    builder.applyTo(this)
+                }
+            }
+        )
+    } else {
+        try {
+            val rootPath = if (this is MavenLocal) {
+                mavenLocalResolver.resolveMavenLocalRepositoryPath()
+            } else {
+                this.rootPath
+            } ?: throw FileNotFoundException("Unable to find repository root path")
+            val resourcePath = builder.applyTo(rootPath)
+            if (!fileSystem.exists(resourcePath)) {
+                throw FileNotFoundException("Path $resourcePath does not exist")
+            }
+            fileSystem.read(resourcePath) {
+                transform(DefaultXml.decodeFromSource<T>(asKotlinxIoRawSource().buffered()))
+                    ?: default
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (@Suppress("TooGenericExceptionCaught") ignored: Exception) {
+            // Local files may be missing, unreadable, malformed (XML errors) or have an invalid URI
+            onRecoverableError(ignored)
+            default
+        }
+    }
+}
+
+internal suspend inline fun <reified T, R> Repository.retrieveResource(
+    fileSystem: FileSystem,
+    httpClient: HttpClient,
+    mavenLocalResolver: MavenLocalResolver,
+    transform: (T) -> R,
+    buildRequest: RepositoryRequestBuilder.() -> Unit,
+): Result<R> {
+    val builder = RepositoryRequestBuilder().apply(buildRequest)
+    return if (isRemote) {
+        httpClient.processRequest<T, R>(
+            transform = transform,
+            executeRequest = {
+                executeRepositoryRequest(this@retrieveResource) {
+                    builder.applyTo(this)
+                }
+            }
+        )
+    } else {
+        runCatching {
+            val rootPath = if (this is MavenLocal) {
+                mavenLocalResolver.resolveMavenLocalRepositoryPath()
+            } else {
+                this.rootPath
+            } ?: throw FileNotFoundException("Unable to find repository root path")
+            val resourcePath = builder.applyTo(rootPath)
+            if (!fileSystem.exists(resourcePath)) {
+                throw FileNotFoundException("Path $resourcePath does not exist")
+            }
+            fileSystem.read(resourcePath) {
+                transform(DefaultXml.decodeFromSource<T>(asKotlinxIoRawSource().buffered()))
+            }
+        }
+    }
+}
+
+@Suppress("LongParameterList") // All needed
+internal suspend inline fun <reified R> Repository.retrieveResource(
+    fileSystem: FileSystem,
+    httpClient: HttpClient,
+    mavenLocalResolver: MavenLocalResolver,
+    default: R,
+    onRecoverableError: (Throwable) -> Unit = {},
+    buildRequest: RepositoryRequestBuilder.() -> Unit,
+): R {
+    return retrieveResource<R, R>(
+        fileSystem = fileSystem,
+        httpClient = httpClient,
+        mavenLocalResolver = mavenLocalResolver,
+        default = default,
+        transform = { it },
+        onRecoverableError = onRecoverableError,
+        buildRequest = buildRequest,
+    )
+}
+
+/**
+ * Resolver for the local maven repository
+ */
+public interface MavenLocalResolver {
+
+    /**
+     * Returns the path of the maven local repository
+     */
+    public fun resolveMavenLocalRepositoryPath(): Path?
+}
+
+internal expect object DefaultMavenLocalResolver : MavenLocalResolver {
+
+    override fun resolveMavenLocalRepositoryPath(): Path?
 }
 
 /**
@@ -303,7 +476,22 @@ public object DefaultRepositories {
     public val gradlePlugins: Repository = Repository("https://plugins.gradle.org/m2")
 
     /**
+     * Represents the Maven Local repository. Unsupported on JS.
+     */
+    public val mavenLocal: Repository
+        get() = if (BuildConfig.SUPPORTS_LOCAL_REPOSITORY) {
+            MavenLocal
+        } else {
+            throw UnsupportedOperationException("Local repository not supported on this platform")
+        }
+
+    /**
      * Returns a list of all default repositories.
      */
-    public val all: List<Repository> = listOf(google, mavenCentral, gradlePlugins)
+    public val all: List<Repository> = buildList {
+        add(mavenCentral)
+        add(google)
+        add(gradlePlugins)
+        if (BuildConfig.SUPPORTS_LOCAL_REPOSITORY) add(mavenLocal)
+    }
 }
