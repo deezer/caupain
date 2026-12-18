@@ -1,6 +1,6 @@
 # Caupain core library
 
-![Maven Central Version](https://img.shields.io/maven-central/v/com.deezer.caupain/core)
+[![Maven Central Version](https://img.shields.io/maven-central/v/com.deezer.caupain/core)](https://central.sonatype.com/artifact/com.deezer.caupain/core)
 
 This is the core library of Caupain, used by the [Gradle plugin](../gradle-plugin/README.md) and the 
 [CLI tool](../cli/README.md). If you want to use the dependency resolution engine of Caupain, you can use this library
@@ -26,7 +26,7 @@ implementation(libs.caupain.core)
 
 ## Snapshots
 
-![Maven metadata URL](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fcom%2Fdeezer%2Fcaupain%2Fcore%2Fmaven-metadata.xml&versionSuffix=.0-SNAPSHOT)
+[![Maven metadata URL](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fcom%2Fdeezer%2Fcaupain%2Fcore%2Fmaven-metadata.xml&versionSuffix=.0-SNAPSHOT)](https://central.sonatype.com/repository/maven-snapshots/com/deezer/caupain/core/maven-metadata.xml)
 
 You can use the latest snapshot version by using the version in the badge above and adding the following 
 repository to your `settings.gradle.kts` file:

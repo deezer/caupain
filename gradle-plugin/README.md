@@ -1,6 +1,6 @@
 # Caupain Gradle plugin
 
-![Gradle Plugin Portal Version](https://img.shields.io/gradle-plugin-portal/v/com.deezer.caupain)
+[![Gradle Plugin Portal Version](https://img.shields.io/gradle-plugin-portal/v/com.deezer.caupain)](https://plugins.gradle.org/plugin/com.deezer.caupain)
 
 This is the Gradle plugin version of the tool.
 
@@ -26,7 +26,7 @@ You can launch the update check by running the following command in your termina
 
 ### Snapshots
 
-![Maven metadata URL](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fcom%2Fdeezer%2Fcaupain%2Fcom.deezer.caupain.gradle.plugin%2Fmaven-metadata.xml&versionSuffix=.0-SNAPSHOT)
+[![Maven metadata URL](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fcom%2Fdeezer%2Fcaupain%2Fcom.deezer.caupain.gradle.plugin%2Fmaven-metadata.xml&versionSuffix=.0-SNAPSHOT)](https://central.sonatype.com/repository/maven-snapshots/com/deezer/caupain/com.deezer.caupain.gradle.plugin/maven-metadata.xml)
 
 You can use the latest snapshot version by using the version in the badge above and adding the following
 repository to your `settings.gradle.kts` file:
