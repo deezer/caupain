@@ -215,6 +215,16 @@ dokka {
     dokkaSourceSets.configureEach {
         documentedVisibilities(VisibilityModifier.Public)
         suppressedFiles.from(project.layout.buildDirectory.dir("generated-src"))
+        sourceLink {
+            localDirectory.set(rootDir)
+            val ref = version
+                .toString()
+                .takeIf { !it.endsWith("-SNAPSHOT") }
+                ?.let { "v$it" }
+                ?: "main"
+            remoteUrl("https://github.com/deezer/caupain/blob/$ref")
+            remoteLineSuffix.set("#L")
+        }
     }
 }
 tasks.withType<DokkaGeneratePublicationTask> {

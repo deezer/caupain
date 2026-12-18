@@ -1,0 +1,61 @@
+[project]
+site_name = "Caupain"
+site_description = "Your best buddy for keeping versions catalogs up to date"
+site_url = "https://deezer.github.io/caupain/"
+repo_url = "https://github.com/deezer/caupain"
+repo_name = "deezer/caupain"
+# Generated from the repository READMEs by prepare.py, do not edit
+docs_dir = "docs"
+site_dir = "site"
+nav = [
+  { "Home" = "index.md" },
+  { "CLI" = "cli.md" },
+  { "Gradle plugin" = "gradle-plugin.md" },
+  { "GitHub Action" = "github-action.md" },
+  { "Core library" = "core.md" },
+  { "API reference" = [
+    { "Core library" = "https://deezer.github.io/caupain/api/core/" },
+    { "Gradle plugin" = "https://deezer.github.io/caupain/api/gradle-plugin/" },
+  ] },
+  { "Changelog" = "changelog.md" },
+  { "Contributing" = "contributing.md" },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.highlight.anchor_linenums = true
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true
+pymdownx.tasklist.custom_checkbox = true

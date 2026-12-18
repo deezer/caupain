@@ -3,10 +3,12 @@
 import com.vanniktech.maven.publish.GradlePublishPlugin
 import dev.detekt.gradle.Detekt
 import org.gradle.plugin.compatibility.compatibility
+import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.dokka)
     `java-gradle-plugin`
     alias(libs.plugins.tapmoc)
     alias(libs.plugins.vanniktech.maven.publish)
@@ -28,6 +30,23 @@ buildConfig {
 
 kotlin {
     abiValidation()
+}
+
+dokka {
+    dokkaSourceSets.configureEach {
+        documentedVisibilities(VisibilityModifier.Public)
+        suppressedFiles.from(project.layout.buildDirectory.dir("generated"))
+        sourceLink {
+            localDirectory.set(rootDir)
+            val ref = version
+                .toString()
+                .takeIf { !it.endsWith("-SNAPSHOT") }
+                ?.let { "v$it" }
+                ?: "main"
+            remoteUrl("https://github.com/deezer/caupain/blob/$ref")
+            remoteLineSuffix.set("#L")
+        }
+    }
 }
 
 gradleTestKitSupport {
