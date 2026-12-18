@@ -136,6 +136,19 @@ class TestProject(
             .write()
     }
 
+    // Gradle rejects credentials on file repositories
+    private val filteredRepositoryCredentials: String
+        get() = if (filteredRepositoryUrl.startsWith("file:")) {
+            ""
+        } else {
+            """
+            credentials {
+                username = "user"
+                password = "password"
+            }
+            """.trimIndent()
+        }
+
     @Language("kotlin")
     private fun createSettingsFile() = """
     pluginManagement {
@@ -164,10 +177,7 @@ class TestProject(
                     releasesOnly()
                     includeGroupAndSubgroups("androidx.core")
                 }
-                credentials {
-                    username = "user"
-                    password = "password"
-                }
+                $filteredRepositoryCredentials
                 isAllowInsecureProtocol = true
             }
             maven {
