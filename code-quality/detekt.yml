@@ -40,14 +40,10 @@ naming:
     active: true
 
 performance:
-  CouldBeSequence:
-    active: true
   UnnecessaryPartOfBinaryExpression:
     active: true
 
 potential-bugs:
-  DontDowncastCollectionTypes:
-    active: true
   ImplicitUnitReturnType:
     active: true
   UnconditionalJumpStatementInLoop:
@@ -72,25 +68,17 @@ style:
     active: true
   RedundantExplicitType:
     active: true
-  RedundantHigherOrderMapUsage:
-    active: true
   ReturnCount:
     active: false
   SpacingAfterPackageAndImports:
     active: true
+  StringShouldBeRawString:
+    active: false
   ThrowsCount:
     active: false
   UnusedImport:
     active: true
   UseIfInsteadOfWhen:
-    active: true
-  UseCheckNotNull:
-    active: true
-  UseCheckOrError:
-    active: true
-  UseRequire:
-    active: true
-  UseRequireNotNull:
     active: true
   UnderscoresInNumericLiterals:
     active: false
@@ -98,13 +86,29 @@ style:
     active: true
   UnnecessaryInnerClass:
     active: true
+  UnnecessaryParentheses:
+    active: true
+  WildcardImport:
+    active: false
+
+standard-library:
+  CouldBeSequence:
+    active: true
+  DontDowncastCollectionTypes:
+    active: true
+  RedundantHigherOrderMapUsage:
+    active: true
   UnnecessaryLet:
     active: true
-  UnnecessaryParentheses:
+  UseCheckNotNull:
+    active: true
+  UseCheckOrError:
     active: true
   UseEmptyCounterpart:
     active: true
   UseIfEmptyOrIfBlank:
     active: true
-  WildcardImport:
-    active: false
+  UseRequire:
+    active: true
+  UseRequireNotNull:
+    active: true

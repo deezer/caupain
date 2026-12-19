@@ -46,18 +46,20 @@
 
 package com.deezer.caupain.internal.uri
 
+import com.deezer.caupain.internal.Uri
+
 // Extracted from https://github.com/saveourtool/okio-extras
 
 internal class UriBuilder {
-    private var scheme: String? = null
+    internal var scheme: String? = null
 
-    private var rawAuthority: String? = null
+    internal var rawAuthority: String? = null
 
-    private var host: String? = null
+    internal var host: String? = null
 
-    private var rawPath: String? = null
+    internal var rawPath: String? = null
 
-    private var rawSchemeSpecificPart: String? = null
+    internal var rawSchemeSpecificPart: String? = null
 
     fun withScheme(scheme: String?) {
         this.scheme = scheme

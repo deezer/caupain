@@ -2,6 +2,8 @@ import com.deezer.caupain.tasks.FixKMPMetadata
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.DetektExtension
 import dev.detekt.gradle.report.ReportMergeTask
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompileTool
 
 plugins {
@@ -71,6 +73,27 @@ subprojects {
         }
     }
 
+    // Tapmoc restricts the language and API versions of all compilations to the one supported by the minimum
+    // Gradle version. This only matters for shipped code: test code can use the latest ones (test libraries may
+    // need them).
+    tasks.withType<KotlinCompilationTask<*>>().configureEach {
+        if (name.contains("Test")) {
+            compilerOptions {
+                languageVersion.set(KotlinVersion.DEFAULT)
+                apiVersion.set(KotlinVersion.DEFAULT)
+            }
+        }
+    }
+
+    // Modules bundled in the Gradle plugin: the API (stdlib) version is limited by the one embedded in the minimum
+    // Gradle version (set through Tapmoc), but the language version can be higher as it only affects syntax
+    if (name in setOf("core", "tools", "gradle-plugin")) {
+        tasks.withType<KotlinCompilationTask<*>>().configureEach {
+            if (!name.contains("Test")) {
+                compilerOptions.languageVersion.set(KotlinVersion.KOTLIN_2_5)
+            }
+        }
+    }
     val fixKMPMetadata = tasks.register<FixKMPMetadata>("fixKMPMetadata")
     tasks.withType<KotlinCompileTool> {
         if (name.startsWith("compile") && name.endsWith("MainKotlinMetadata")) {
@@ -84,6 +107,9 @@ subprojects {
         if (name == "allMetadataJar") {
             mustRunAfter(fixKMPMetadata)
         }
+    }
+    tasks.matching { it.name == "assembleKotlinArchive" }.configureEach {
+        mustRunAfter(fixKMPMetadata)
     }
     tasks.matching {
         it.name.startsWith("exportCommonSourceSetsMetadataLocationsFor")

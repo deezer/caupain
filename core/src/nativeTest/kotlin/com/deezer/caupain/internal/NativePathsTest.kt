@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2026 Deezer
+ * Copyright (c) 2025 Deezer
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -20,9 +20,32 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
- *
  */
 
-package com.deezer.caupain.internal.uri
+package com.deezer.caupain.internal
 
-internal actual fun Char.isSpaceChar(): Boolean = if (isAscii()) this == ' ' else isWhitespace()
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class NativePathsTest {
+
+    @Test
+    fun testAbsolutePathIsUnchanged() {
+        val path: Path = "/some/absolute/path".toPath()
+        assertEquals(path, path.absolute(FakeFileSystem()))
+    }
+
+    @Test
+    fun testRelativePathIsResolvedAgainstWorkingDirectory() {
+        val fileSystem = FileSystem.SYSTEM
+        val relative = "some/relative".toPath()
+        assertEquals(
+            fileSystem.canonicalize(".".toPath()) / relative,
+            relative.absolute(fileSystem)
+        )
+    }
+}

@@ -52,6 +52,7 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.serializer
 import okio.Path
 
 @Serializable
@@ -111,7 +112,7 @@ private data class ConfigurationImpl(
 }
 
 object ConfigurationSerializer : KSerializer<Configuration> {
-    private val implSerializer = ConfigurationImpl.serializer()
+    private val implSerializer = serializer<ConfigurationImpl>()
 
     override val descriptor: SerialDescriptor
         get() = implSerializer.descriptor

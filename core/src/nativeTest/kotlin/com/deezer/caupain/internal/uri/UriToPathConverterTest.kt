@@ -25,20 +25,48 @@
 
 package com.deezer.caupain.internal.uri
 
-import okio.FileSystem
-import okio.Path
+import com.deezer.caupain.assertThrows
+import com.deezer.caupain.internal.Uri
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-private val pathConverter: UriToPathConverter
-    get() = if (System.getProperty("os.name")?.startsWith("Windows") == true) {
-        WindowsUriToPathConverter
-    } else {
-        UnixUriToPathConverter
+class UriToPathConverterTest {
+
+    @Test
+    fun testUriParsing() {
+        val uri = Uri("https://user@www.example.com:8080/a/b?q=1")
+        assertEquals("https", uri.scheme)
+        assertEquals("www.example.com", uri.host)
+        assertEquals("/a/b", uri.path)
+        assertFalse(uri.isFile)
+        assertTrue(uri.isAbsolute)
     }
 
-internal actual fun Uri.toLocalPath(): Path = with(pathConverter) {
-    toLocalPath()
-}
+    @Test
+    fun testFileUri() {
+        val uri = Uri("file:///home/user/repo")
+        assertTrue(uri.isFile)
+        assertNull(uri.host)
+        assertEquals("/home/user/repo", uri.path)
+    }
 
-internal actual fun Path.toFileUri(fileSystem: FileSystem): Uri = with(pathConverter) {
-    toFileUri(fileSystem)
+    @Test
+    fun testFragmentsAreRejected() {
+        assertThrows<IllegalArgumentException> { Uri("file:///home/user/repo#frag") }
+    }
+
+    @Test
+    fun testRelativeUriIsNotFile() {
+        val uri = Uri("some/relative/path")
+        assertFalse(uri.isFile)
+        assertFalse(uri.isAbsolute)
+    }
+
+    @Test
+    fun testInvalidUri() {
+        assertThrows<IllegalArgumentException> { Uri("http://exa mple.com") }
+    }
 }

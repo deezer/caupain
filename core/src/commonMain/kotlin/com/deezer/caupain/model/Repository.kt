@@ -27,7 +27,11 @@ package com.deezer.caupain.model
 
 import com.deezer.caupain.Serializable
 import com.deezer.caupain.core.BuildConfig
+import com.deezer.caupain.internal.Uri
+import com.deezer.caupain.internal.isFile
 import com.deezer.caupain.internal.processRequest
+import com.deezer.caupain.internal.toFileUri
+import com.deezer.caupain.internal.toLocalPath
 import com.deezer.caupain.serialization.xml.DefaultXml
 import dev.drewhamilton.poko.Poko
 import io.ktor.client.HttpClient
@@ -64,7 +68,7 @@ public interface Repository : Serializable {
     public val credentials: Credentials?
 
     public val isRemote: Boolean
-        get() = isRemoteRepositoryUrl(url)
+        get() = !Uri(url).isFile
 
     @Deprecated("Use credentials instead")
     public val user: String?
@@ -80,7 +84,12 @@ public interface Repository : Serializable {
     public operator fun contains(dependency: Dependency): Boolean
 }
 
-internal expect val Repository.rootPath: Path?
+internal val Repository.rootPath: Path?
+    get() = try {
+        Uri(url).toLocalPath()
+    } catch (e: IllegalArgumentException) {
+        throw IllegalArgumentException("Invalid repository URI $url", e)
+    }
 
 /**
  * Represents credentials for accessing a repository.
@@ -170,6 +179,18 @@ public fun Repository(
 ): Repository = Repository(url, null, componentFilter)
 
 /**
+ * Creates a local [Repository] from the provided [path]
+ */
+public fun Repository(
+    fileSystem: FileSystem,
+    path: Path,
+    componentFilter: ComponentFilter? = null
+): Repository = Repository(
+    url = path.toFileUri(fileSystem).toString(),
+    componentFilter = componentFilter,
+)
+
+/**
  * Returns a repository with the given [ComponentFilter] applied.
  *
  * @see ComponentFilterBuilder.includes
@@ -182,8 +203,6 @@ public inline fun Repository.withComponentFilter(builder: ComponentFilterBuilder
         componentFilter = buildComponentFilter(builder)
     )
 }
-
-internal expect fun isRemoteRepositoryUrl(url: String): Boolean
 
 internal data class DefaultRepository(
     override val url: String,
@@ -479,7 +498,7 @@ public object DefaultRepositories {
      * Represents the Maven Local repository. Unsupported on JS.
      */
     public val mavenLocal: Repository
-        get() = if (BuildConfig.SUPPORTS_LOCAL_REPOSITORY) {
+        get() = if (BuildConfig.SUPPORTS_MAVEN_LOCAL) {
             MavenLocal
         } else {
             throw UnsupportedOperationException("Local repository not supported on this platform")
@@ -492,6 +511,6 @@ public object DefaultRepositories {
         add(mavenCentral)
         add(google)
         add(gradlePlugins)
-        if (BuildConfig.SUPPORTS_LOCAL_REPOSITORY) add(mavenLocal)
+        if (BuildConfig.SUPPORTS_MAVEN_LOCAL) add(mavenLocal)
     }
 }

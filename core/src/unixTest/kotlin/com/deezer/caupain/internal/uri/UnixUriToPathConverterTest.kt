@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Deezer
+ * Copyright (c) 2026 Deezer
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -20,88 +20,52 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
+ *
  */
 
 package com.deezer.caupain.internal.uri
 
 import com.deezer.caupain.assertThrows
+import com.deezer.caupain.internal.Uri
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
-class UriToPathConverterTest {
+class UnixUriToPathConverterTest {
 
     @Test
-    fun testUriParsing() {
-        val uri = Uri("https://user@www.example.com:8080/a/b?q=1")
-        assertEquals("https", uri.scheme)
-        assertEquals("www.example.com", uri.host)
-        assertEquals("/a/b", uri.path)
-        assertFalse(uri.isFile)
-        assertTrue(uri.isAbsolute)
-    }
-
-    @Test
-    fun testFileUri() {
-        val uri = Uri("file:///home/user/repo")
-        assertTrue(uri.isFile)
-        assertNull(uri.host)
-        assertEquals("/home/user/repo", uri.path)
-    }
-
-    @Test
-    fun testFragmentsAreRejected() {
-        assertThrows<IllegalArgumentException> { Uri("file:///home/user/repo#frag") }
-    }
-
-    @Test
-    fun testRelativeUriIsNotFile() {
-        val uri = Uri("some/relative/path")
-        assertFalse(uri.isFile)
-        assertFalse(uri.isAbsolute)
-    }
-
-    @Test
-    fun testInvalidUri() {
-        assertThrows<IllegalArgumentException> { Uri("http://exa mple.com") }
-    }
-
-    @Test
-    fun testUnixToLocalPath() = with(UnixUriToPathConverter) {
+    fun testUnixToLocalPath() = with(UriToPathConverter) {
         assertEquals("/home/user/repo".toPath(), Uri("file:///home/user/repo").toLocalPath())
     }
 
     @Test
-    fun testUnixToLocalPathTrailingSlash() = with(UnixUriToPathConverter) {
+    fun testUnixToLocalPathTrailingSlash() = with(UriToPathConverter) {
         assertEquals("/home/user/repo".toPath(), Uri("file:///home/user/repo/").toLocalPath())
     }
 
     @Test
-    fun testUnixToLocalPathDecodesEscapes() = with(UnixUriToPathConverter) {
+    fun testUnixToLocalPathDecodesEscapes() = with(UriToPathConverter) {
         assertEquals("/home/my repo".toPath(), Uri("file:///home/my%20repo").toLocalPath())
     }
 
     @Test
-    fun testUnixToLocalPathRejectsOtherScheme() = with(UnixUriToPathConverter) {
+    fun testUnixToLocalPathRejectsOtherScheme() = with(UriToPathConverter) {
         assertThrows<IllegalArgumentException> { Uri("http://www.example.com/a").toLocalPath() }
     }
 
     @Test
-    fun testUnixToLocalPathRejectsRelative() = with(UnixUriToPathConverter) {
+    fun testUnixToLocalPathRejectsRelative() = with(UriToPathConverter) {
         assertThrows<IllegalArgumentException> { Uri("a/b").toLocalPath() }
     }
 
     @Test
-    fun testUnixToLocalPathRejectsAuthority() = with(UnixUriToPathConverter) {
+    fun testUnixToLocalPathRejectsAuthority() = with(UriToPathConverter) {
         assertThrows<IllegalArgumentException> { Uri("file://server/a").toLocalPath() }
     }
 
     @Test
-    fun testUnixToFileUri() = with(UnixUriToPathConverter) {
+    fun testUnixToFileUri() = with(UriToPathConverter) {
         val fileSystem = FakeFileSystem()
         fileSystem.createDirectories("/home/user/repo".toPath())
         // Directories get a trailing slash
@@ -117,7 +81,7 @@ class UriToPathConverterTest {
     }
 
     @Test
-    fun testUnixToFileUriEscapes() = with(UnixUriToPathConverter) {
+    fun testUnixToFileUriEscapes() = with(UriToPathConverter) {
         assertEquals(
             "file:/home/my%20repo",
             "/home/my repo".toPath().toFileUri(FakeFileSystem()).toString()
@@ -125,33 +89,9 @@ class UriToPathConverterTest {
     }
 
     @Test
-    fun testUnixRoundTrip() = with(UnixUriToPathConverter) {
+    fun testUnixRoundTrip() = with(UriToPathConverter) {
         val fileSystem = FakeFileSystem()
         val path = "/home/us er/rép o".toPath()
         assertEquals(path, path.toFileUri(fileSystem).toLocalPath())
-    }
-
-    @Test
-    fun testWindowsToLocalPath() = with(WindowsUriToPathConverter) {
-        assertEquals("C:\\Users\\user\\repo".toPath(), Uri("file:///C:/Users/user/repo").toLocalPath())
-    }
-
-    @Test
-    fun testWindowsToLocalPathUnc() = with(WindowsUriToPathConverter) {
-        assertEquals("\\\\server\\share\\repo".toPath(), Uri("file://server/share/repo").toLocalPath())
-    }
-
-    @Test
-    fun testWindowsToLocalPathRejectsOtherScheme() = with(WindowsUriToPathConverter) {
-        assertThrows<IllegalArgumentException> { Uri("http://www.example.com/a").toLocalPath() }
-    }
-
-    @Test
-    fun testWindowsToFileUri() = with(WindowsUriToPathConverter) {
-        val fileSystem = FakeFileSystem()
-        assertEquals(
-            "file:/C:/Users/user/repo",
-            "C:\\Users\\user\\repo".toPath().toFileUri(fileSystem).toString()
-        )
     }
 }

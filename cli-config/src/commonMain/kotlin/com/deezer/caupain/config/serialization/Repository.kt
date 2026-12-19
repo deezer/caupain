@@ -33,6 +33,7 @@ import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.serializer
 import net.peanuuutz.tomlkt.TomlElement
 import net.peanuuutz.tomlkt.TomlLiteral
 import net.peanuuutz.tomlkt.TomlTable
@@ -44,9 +45,9 @@ object RepositorySerializer : TomlContentPolymorphicSerializer<Repository>(Repos
             is TomlLiteral -> TextRepositoryDeserializer
 
             is TomlTable -> if ("default" in root.keys) {
-                Repository.Default.serializer()
+                serializer<Repository.Default>()
             } else {
-                Repository.Rich.serializer()
+                serializer<Repository.Rich>()
             }
 
             else ->
@@ -57,7 +58,7 @@ object RepositorySerializer : TomlContentPolymorphicSerializer<Repository>(Repos
 
 private object TextRepositoryDeserializer : DeserializationStrategy<Repository.Default> {
 
-    private val defaultRepositorySerializer = DefaultRepository.serializer()
+    private val defaultRepositorySerializer = serializer<DefaultRepository>()
 
     override val descriptor: SerialDescriptor
         get() = PrimitiveSerialDescriptor("Repository.Default", PrimitiveKind.STRING)

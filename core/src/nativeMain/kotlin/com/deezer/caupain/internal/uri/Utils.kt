@@ -46,6 +46,7 @@
 
 package com.deezer.caupain.internal.uri
 
+import com.deezer.caupain.internal.Uri
 import okio.ByteString
 
 // Extracted from https://github.com/saveourtool/okio-extras
@@ -134,6 +135,6 @@ internal fun String.backslashify(): String = replace(SLASH, BACKSLASH)
 
 internal fun Char.isSpaceCharOrIsoControl(): Boolean = isSpaceChar() || isISOControl()
 
-internal expect fun Char.isSpaceChar(): Boolean
+internal fun Char.isSpaceChar(): Boolean = if (isAscii()) this == ' ' else isWhitespace()
 
 internal fun Char.isAscii(): Boolean = this < '\u0080'

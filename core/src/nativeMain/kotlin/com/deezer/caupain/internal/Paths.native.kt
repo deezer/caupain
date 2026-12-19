@@ -23,6 +23,14 @@
  *
  */
 
-package com.deezer.caupain.internal.uri
+package com.deezer.caupain.internal
 
-internal actual fun Char.isSpaceChar(): Boolean = Character.isSpaceChar(this)
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toPath
+
+internal fun Path.absolute(fileSystem: FileSystem): Path = if (isAbsolute) {
+    this
+} else {
+    fileSystem.canonicalize("".toPath()) / this
+}

@@ -777,9 +777,11 @@ public final class com/deezer/caupain/model/Repositories {
 	public static final fun Repository (Ljava/lang/String;Lcom/deezer/caupain/model/Credentials;Lcom/deezer/caupain/model/ComponentFilter;)Lcom/deezer/caupain/model/Repository;
 	public static final fun Repository (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/deezer/caupain/model/Repository;
 	public static final fun Repository (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/deezer/caupain/model/ComponentFilter;)Lcom/deezer/caupain/model/Repository;
+	public static final fun Repository (Lokio/FileSystem;Lokio/Path;Lcom/deezer/caupain/model/ComponentFilter;)Lcom/deezer/caupain/model/Repository;
 	public static synthetic fun Repository$default (Ljava/lang/String;Lcom/deezer/caupain/model/ComponentFilter;ILjava/lang/Object;)Lcom/deezer/caupain/model/Repository;
 	public static synthetic fun Repository$default (Ljava/lang/String;Lcom/deezer/caupain/model/Credentials;Lcom/deezer/caupain/model/ComponentFilter;ILjava/lang/Object;)Lcom/deezer/caupain/model/Repository;
 	public static synthetic fun Repository$default (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/deezer/caupain/model/ComponentFilter;ILjava/lang/Object;)Lcom/deezer/caupain/model/Repository;
+	public static synthetic fun Repository$default (Lokio/FileSystem;Lokio/Path;Lcom/deezer/caupain/model/ComponentFilter;ILjava/lang/Object;)Lcom/deezer/caupain/model/Repository;
 	public static final fun buildComponentFilter (Lkotlin/jvm/functions/Function1;)Lcom/deezer/caupain/model/ComponentFilter;
 	public static final fun withComponentFilter (Lcom/deezer/caupain/model/Repository;Lkotlin/jvm/functions/Function1;)Lcom/deezer/caupain/model/Repository;
 }
@@ -797,11 +799,6 @@ public final class com/deezer/caupain/model/Repository$DefaultImpls {
 	public static fun getPassword (Lcom/deezer/caupain/model/Repository;)Ljava/lang/String;
 	public static fun getUser (Lcom/deezer/caupain/model/Repository;)Ljava/lang/String;
 	public static fun isRemote (Lcom/deezer/caupain/model/Repository;)Z
-}
-
-public final class com/deezer/caupain/model/Repository_nonJsKt {
-	public static final fun Repository (Lokio/FileSystem;Lokio/Path;Lcom/deezer/caupain/model/ComponentFilter;)Lcom/deezer/caupain/model/Repository;
-	public static synthetic fun Repository$default (Lokio/FileSystem;Lokio/Path;Lcom/deezer/caupain/model/ComponentFilter;ILjava/lang/Object;)Lcom/deezer/caupain/model/Repository;
 }
 
 public final class com/deezer/caupain/model/SelfUpdateInfo {

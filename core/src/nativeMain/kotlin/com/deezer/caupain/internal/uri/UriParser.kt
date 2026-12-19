@@ -46,6 +46,8 @@
 
 package com.deezer.caupain.internal.uri
 
+import com.deezer.caupain.internal.Uri
+
 // Extracted from https://github.com/saveourtool/okio-extras
 
 @Suppress("TooManyFunctions", "StringLiteralDuplication") // Copied
@@ -54,7 +56,7 @@ internal class UriParser(private val rawUri: String) {
 
     private var ipv6byteCount = 0
 
-    fun parse(requireServerAuthority: Boolean): Uri {
+    fun parseToBuilder(requireServerAuthority: Boolean): UriBuilder {
         val length = rawUri.length
         var index = scan(0, length, "/?#", ":")
         index = if (index >= 0 && at(index, length, ':')) {
@@ -109,8 +111,10 @@ internal class UriParser(private val rawUri: String) {
             fail("end of URI", index)
         }
 
-        return builder.build()
+        return builder
     }
+
+    fun parse(requireServerAuthority: Boolean): Uri = parseToBuilder(requireServerAuthority).build()
 
     private fun parseHierarchical(
         requireServerAuthority: Boolean,

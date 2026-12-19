@@ -27,12 +27,6 @@ package com.deezer.caupain.model
 
 import okio.Path
 
-internal actual val Repository.rootPath: Path?
-    get() = null
-
-// Local repo are unsupported on JS
-internal actual fun isRemoteRepositoryUrl(url: String): Boolean = true
-
 internal actual object DefaultMavenLocalResolver : MavenLocalResolver {
 
     actual override fun resolveMavenLocalRepositoryPath(): Path? = null

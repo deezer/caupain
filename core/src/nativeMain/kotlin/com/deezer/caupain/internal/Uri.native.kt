@@ -44,19 +44,49 @@
  * THE SOFTWARE.
  */
 
-package com.deezer.caupain.internal.uri
+package com.deezer.caupain.internal
 
+import com.deezer.caupain.internal.uri.H_PATH
+import com.deezer.caupain.internal.uri.H_REG_NAME
+import com.deezer.caupain.internal.uri.H_SERVER
+import com.deezer.caupain.internal.uri.L_ESCAPED
+import com.deezer.caupain.internal.uri.L_PATH
+import com.deezer.caupain.internal.uri.L_REG_NAME
+import com.deezer.caupain.internal.uri.L_SERVER
+import com.deezer.caupain.internal.uri.SCHEME_FILE
+import com.deezer.caupain.internal.uri.SLASH
+import com.deezer.caupain.internal.uri.UriBuilder
+import com.deezer.caupain.internal.uri.UriParser
+import com.deezer.caupain.internal.uri.UriToPathConverter
+import com.deezer.caupain.internal.uri.appendEscape
+import com.deezer.caupain.internal.uri.isAscii
+import com.deezer.caupain.internal.uri.isSpaceCharOrIsoControl
+import com.deezer.caupain.internal.uri.match
 import okio.Buffer
+import okio.FileSystem
+import okio.Path
 
 // Extracted from https://github.com/saveourtool/okio-extras
 
-internal class Uri(
+internal actual class Uri(
     val scheme: String?,
     val rawAuthority: String?,
     val host: String?,
     val rawPath: String?,
     rawSchemeSpecificPart: String? = null,
 ) {
+    constructor(builder: UriBuilder) : this(
+        scheme = builder.scheme,
+        rawAuthority = builder.rawAuthority,
+        host = builder.host,
+        rawPath = builder.rawPath,
+        rawSchemeSpecificPart = builder.rawSchemeSpecificPart,
+    )
+
+    actual constructor(
+        uri: String
+    ) : this(UriParser(uri).parseToBuilder(false))
+
     private val rawSchemeSpecificPart: String = rawSchemeSpecificPart ?: run {
         StringBuilder()
             .apply {
@@ -76,6 +106,12 @@ internal class Uri(
 
     val path: String?
         get() = rawPath?.let(::decode)
+
+    actual fun isAbsolute() = isAbsolute
+
+    actual fun getAuthority() = authority
+
+    actual fun getPath() = path
 
     @Suppress("NestedBlockDepth")
     override fun toString(): String =
@@ -320,3 +356,12 @@ internal class Uri(
         }
     }
 }
+
+internal actual val Uri.isFile: Boolean
+    get() = isFile
+
+internal actual fun Path.toFileUri(fileSystem: FileSystem): Uri =
+    with(UriToPathConverter) { toFileUri(fileSystem) }
+
+internal actual fun Uri.toLocalPath(): Path =
+    with(UriToPathConverter) { toLocalPath() }

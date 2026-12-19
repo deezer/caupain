@@ -103,14 +103,14 @@ public interface Configuration : Serializable {
         public val DEFAULT_REPOSITORIES: List<Repository> = buildList {
             add(DefaultRepositories.mavenCentral)
             add(DefaultRepositories.google)
-            if (BuildConfig.SUPPORTS_LOCAL_REPOSITORY) add(DefaultRepositories.mavenLocal)
+            if (BuildConfig.SUPPORTS_MAVEN_LOCAL) add(DefaultRepositories.mavenLocal)
         }
 
         public val DEFAULT_PLUGIN_REPOSITORIES: List<Repository> = buildList {
             add(DefaultRepositories.gradlePlugins)
             add(DefaultRepositories.mavenCentral)
             add(DefaultRepositories.google)
-            if (BuildConfig.SUPPORTS_LOCAL_REPOSITORY) add(DefaultRepositories.mavenLocal)
+            if (BuildConfig.SUPPORTS_MAVEN_LOCAL) add(DefaultRepositories.mavenLocal)
         }
 
         public val DEFAULT_CATALOG_PATH: Path = "gradle/libs.versions.toml".toPath()
