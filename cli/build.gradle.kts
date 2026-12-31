@@ -10,6 +10,7 @@ import com.deezer.caupain.tasks.CreateChocolateyFilesTask
 import com.deezer.caupain.tasks.GenerateCliDocsTask
 import com.deezer.caupain.tasks.RenameCurrentBinaryTask
 import com.deezer.caupain.tasks.UpdateCliDocsTask
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import com.netflix.gradle.plugins.deb.Deb
 import com.netflix.gradle.plugins.packaging.ProjectPackagingExtension
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
@@ -27,7 +28,7 @@ plugins {
     alias(libs.plugins.tapmoc)
     alias(libs.plugins.build.config)
     alias(libs.plugins.netflix.nebula.ospackage)
-    alias(libs.plugins.dependency.guard)
+    alias(libs.plugins.shadow)
 }
 
 fun org.jetbrains.kotlin.gradle.plugin.mpp.NativeBinary.addLinuxLinkerOpts() {
@@ -117,6 +118,47 @@ kotlin {
     }
 }
 
+val shadowJar = tasks.named<ShadowJar>("shadowJar") {
+    // Merged files must all reach their transformer
+    filesMatching(listOf("META-INF/services/**", "META-INF/*.kotlin_module")) {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
+    mergeServiceFiles()
+    manifest {
+        attributes(
+            "Main-Class" to "com.deezer.caupain.cli.JvmMainKt",
+            // For `java -jar`, the start scripts pass the equivalent JVM option
+            "Enable-Native-Access" to "ALL-UNNAMED",
+        )
+    }
+    minimize {
+        r8 { keepRuleFiles.from("r8-rules.pro") }
+    }
+}
+
+// The JVM distribution ships the minimized jar in place of all the jars it was built from
+extensions.configure<DistributionContainer> {
+    matching { it.name == "jvm" }.configureEach {
+        contents {
+            // Also applies to the child spec below, hence the exception for the minimized jar
+            exclude { it.name.endsWith(".jar") && !it.name.endsWith("-all.jar") }
+            into("lib") { from(shadowJar) }
+        }
+    }
+}
+
+tasks
+    .withType<CreateStartScripts>()
+    .matching { it.name == "startScriptsForJvm" }
+    .configureEach {
+        classpath = files(shadowJar)
+        // JNA loads native code, which recent JDKs warn about
+        defaultJvmOpts = listOf("--enable-native-access=ALL-UNNAMED")
+    }
+
+// The default R8 can't read the metadata of our Kotlin version
+dependencies { "shadowR8"(libs.r8) }
+
 buildConfig {
     buildConfigField("VERSION", version.toString())
     buildConfigField("CAN_USE_PLUGINS", expect(false))
@@ -125,13 +167,6 @@ buildConfig {
     }
 
     useKotlinOutput()
-}
-
-dependencyGuard {
-    configuration("jvmMainCompileClasspath")
-    configuration("jvmMainRuntimeClasspath")
-    configuration("metadataCommonMainCompileClasspath")
-    configuration("metadataNativeMainCompileClasspath")
 }
 
 ospackage {

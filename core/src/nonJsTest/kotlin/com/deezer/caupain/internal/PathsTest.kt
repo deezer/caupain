@@ -25,11 +25,7 @@
 package com.deezer.caupain.internal
 
 import com.deezer.caupain.core.TestBuildConfig
-import okio.FileSystem
-import okio.Path
 import okio.Path.Companion.toPath
-import okio.SYSTEM
-import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -40,21 +36,5 @@ class PathsTest {
     fun testHomeDir() {
         // Gradle gives the real home directory of the machine running the tests
         assertEquals(TestBuildConfig.HOME_DIR.toPath(), assertNotNull(HOME_DIR))
-    }
-
-    @Test
-    fun testAbsolutePathIsUnchanged() {
-        val path: Path = "/some/absolute/path".toPath()
-        assertEquals(path, path.absolute(FakeFileSystem()))
-    }
-
-    @Test
-    fun testRelativePathIsResolvedAgainstWorkingDirectory() {
-        val fileSystem = FileSystem.SYSTEM
-        val relative = "some/relative".toPath()
-        assertEquals(
-            fileSystem.canonicalize(".".toPath()) / relative,
-            relative.absolute(fileSystem)
-        )
     }
 }

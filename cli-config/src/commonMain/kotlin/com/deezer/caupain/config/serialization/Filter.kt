@@ -35,6 +35,7 @@ import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.serializer
 import net.peanuuutz.tomlkt.TomlElement
 import net.peanuuutz.tomlkt.TomlTable
 import com.deezer.caupain.model.Filter as CoreFilter
@@ -59,7 +60,7 @@ object FilterSerializer : TomlContentPolymorphicSerializer<CoreFilter>(CoreFilte
 
 private object LibraryFilterSerializer : KSerializer<CoreFilter.LibraryFilter> {
 
-    private val delegateSerializer = Filter.LibraryFilter.serializer()
+    private val delegateSerializer = serializer<Filter.LibraryFilter>()
 
     override val descriptor: SerialDescriptor
         get() = delegateSerializer.descriptor
@@ -82,7 +83,7 @@ private object LibraryFilterSerializer : KSerializer<CoreFilter.LibraryFilter> {
 
 private object PluginFilterSerializer : KSerializer<CoreFilter.PluginFilter> {
 
-    private val delegateSerializer = Filter.PluginFilter.serializer()
+    private val delegateSerializer = serializer<Filter.PluginFilter>()
 
     override val descriptor: SerialDescriptor
         get() = delegateSerializer.descriptor

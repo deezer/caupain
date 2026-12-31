@@ -1,27 +1,27 @@
 @file:OptIn(ExperimentalAbiValidation::class)
 
+import com.github.jengelman.gradle.plugins.shadow.relocation.Relocator
+import com.github.jengelman.gradle.plugins.shadow.relocation.SimpleRelocator
+import com.gradleup.tapmoc.Severity
 import com.vanniktech.maven.publish.GradlePublishPlugin
 import dev.detekt.gradle.Detekt
 import org.gradle.plugin.compatibility.compatibility
 import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
 import org.jetbrains.dokka.gradle.tasks.DokkaGeneratePublicationTask
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+import java.util.zip.ZipFile
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.dokka)
     `java-gradle-plugin`
     alias(libs.plugins.tapmoc)
+    alias(libs.plugins.shadow)
     alias(libs.plugins.vanniktech.maven.publish)
     alias(libs.plugins.gradle.plugin.publish)
     alias(libs.plugins.dependency.guard)
     alias(libs.plugins.build.config)
     alias(libs.plugins.testkit.support)
-}
-
-tapmoc {
-    java(17)
-    kotlin(libs.versions.kotlin.get())
 }
 
 buildConfig {
@@ -95,7 +95,9 @@ gradleTestKitSupport {
 }
 
 dependencies {
-    api(projects.core)
+    // Everything below is bundled (and relocated) in the plugin jar, see shadowJar. Gradle provides the Kotlin
+    // stdlib at runtime, so it is only a compile dependency, at the version embedded in the minimum Gradle.
+    implementation(projects.core)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     functionalTestImplementation(libs.ktor.http)
@@ -107,6 +109,81 @@ dependencies {
     functionalTestImplementation(libs.kotlinx.coroutines.test)
     functionalTestImplementation(libs.test.parameter.injector)
     functionalTestImplementation(projects.tools)
+}
+
+// Dependencies (kotlinx-serialization 1.13 needs stdlib 2.4.10) raise the stdlib above the one embedded in the minimum
+// Gradle. Pin it so we never compile against, and inline code from, a stdlib that Gradle 9.0 can't run.
+configurations.compileClasspath {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin" && requested.name.startsWith("kotlin-stdlib")) {
+            useVersion(libs.versions.gradle.embedded.kotlin.get())
+        }
+    }
+}
+
+// Groups of libraries provided by Gradle at runtime: they are neither bundled nor relocated
+val providedByGradle = listOf("org.jetbrains.kotlin", "org.jetbrains", "org.slf4j")
+
+/**
+ * Root packages of the classes in the given jars, so each bundled library can be relocated without having to
+ * list them by hand. These are the first package segment, or the first two for reversed domain names
+ * (io.ktor, com.charleskorn...).
+ */
+abstract class RootPackages : ValueSource<Set<String>, RootPackages.Parameters> {
+    interface Parameters : ValueSourceParameters {
+        val jars: ConfigurableFileCollection
+    }
+
+    override fun obtain(): Set<String> {
+        val domainPrefixes = setOf("com", "org", "net", "io", "it", "dev", "nl", "de", "fr", "me")
+        return parameters.jars.files.flatMapTo(sortedSetOf()) { jar ->
+            ZipFile(jar).use { zip ->
+                zip
+                    .entries()
+                    .asSequence()
+                    .map { it.name }
+                    .filter { it.endsWith(".class") && !it.startsWith("META-INF/") && '/' in it }
+                    .map { path ->
+                        val segments = path.split('/')
+                        if (segments.first() in domainPrefixes && segments.size > 2) {
+                            "${segments[0]}.${segments[1]}"
+                        } else {
+                            segments.first()
+                        }
+                    }
+                    .toSet()
+            }
+        }
+    }
+}
+
+// Libraries bundled in the plugin: all the external ones. The project ones (core and tools) must not be relocated,
+// as their types are used in the plugin API.
+val bundledLibraries = configurations.runtimeClasspath.map { runtimeClasspath ->
+    runtimeClasspath.incoming.artifactView {
+        componentFilter { id -> id is ModuleComponentIdentifier && id.group !in providedByGradle }
+    }.files
+}
+val bundledPackages = providers.of(RootPackages::class) {
+    parameters.jars.from(bundledLibraries)
+}
+
+tasks.shadowJar {
+    archiveClassifier = ""
+    // The merging transformers only see all the duplicates if they are included
+    filesMatching(listOf("META-INF/services/**", "META-INF/**/*.kotlin_module")) {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
+    mergeServiceFiles()
+    dependencies {
+        providedByGradle.forEach { exclude(dependency("$it:.*")) }
+    }
+    // Relocate all bundled libraries so they can't clash with the ones of other plugins
+    relocators.addAll(
+        bundledPackages.map { packages ->
+            packages.map<String, Relocator> { SimpleRelocator(it, "com.deezer.caupain.shaded.$it") }
+        }
+    )
 }
 
 dependencyGuard {
@@ -170,4 +247,22 @@ mavenPublishing {
 
 tasks.withType<Detekt> {
     setSource(files("src/main/java"))
+}
+
+// What actually ends up in the plugin jar: the dependencies of the project minus those provided by Gradle. This is
+// checked by Tapmoc instead of runtimeElements, which still contains the unshaded dependency graph
+configurations.register("shipped") {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    extendsFrom(configurations.implementation.get())
+    providedByGradle.forEach { exclude(group = it) }
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
+    }
+}
+
+tapmoc {
+    gradle(libs.versions.gradle.min.version.get())
+    checkJavaClassFiles("shipped", provider { Severity.ERROR })
 }

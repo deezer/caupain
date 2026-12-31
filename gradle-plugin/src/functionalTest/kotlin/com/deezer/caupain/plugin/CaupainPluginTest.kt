@@ -163,7 +163,10 @@ class CaupainPluginTest {
             gradleServicesBaseUrlPropertyArgument,
         )
         assertEquals(TaskOutcome.SUCCESS, result.task(":checkDependencyUpdates")?.outcome)
-        assertContains(result.output, expectedConsoleResult(gradleVersion.version, pluginVersion))
+        assertContains(
+            result.output.replace("\r\n", "\n"),
+            expectedConsoleResult(gradleVersion.version, pluginVersion),
+        )
         assertContains(result.output, "Infos size : 2")
         assertEquals(
             expected = expectedHtmlResult(gradleVersion.version, pluginVersion),
@@ -196,7 +199,10 @@ class CaupainPluginTest {
             gradleServicesBaseUrlPropertyArgument,
         )
         assertEquals(TaskOutcome.SUCCESS, result.task(":checkDependencyUpdates")?.outcome)
-        assertContains(result.output, expectedConsoleResult(gradleVersion.version, pluginVersion))
+        assertContains(
+            result.output.replace("\r\n", "\n"),
+            expectedConsoleResult(gradleVersion.version, pluginVersion),
+        )
     }
 
     @Test

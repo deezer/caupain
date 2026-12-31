@@ -40,6 +40,7 @@ import kotlinx.serialization.descriptors.SerialKind
 import kotlinx.serialization.descriptors.buildSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.serializer
 import net.peanuuutz.tomlkt.TomlLiteral
 import net.peanuuutz.tomlkt.TomlTable
 import net.peanuuutz.tomlkt.asTomlDecoder
@@ -64,7 +65,7 @@ private data class RichLibraryExclusion(
 @OptIn(InternalSerializationApi::class, ExperimentalSerializationApi::class)
 object LibraryExclusionSerializer : KSerializer<LibraryExclusion> {
 
-    private val richSerializer = RichLibraryExclusion.serializer()
+    private val richSerializer = serializer<RichLibraryExclusion>()
 
     override val descriptor: SerialDescriptor = buildSerialDescriptor(
         serialName = "com.deezer.dependencies.model.LibraryExclusion",
@@ -131,7 +132,7 @@ private data class RichLibraryInclusion(
 @OptIn(InternalSerializationApi::class, ExperimentalSerializationApi::class)
 object LibraryInclusionSerializer : KSerializer<LibraryInclusion> {
 
-    private val richSerializer = RichLibraryInclusion.serializer()
+    private val richSerializer = serializer<RichLibraryInclusion>()
 
     override val descriptor: SerialDescriptor = buildSerialDescriptor(
         serialName = "com.deezer.dependencies.model.LibraryInclusion",

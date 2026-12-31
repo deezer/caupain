@@ -26,32 +26,7 @@
 package com.deezer.caupain.model
 
 import com.deezer.caupain.internal.HOME_DIR
-import com.deezer.caupain.internal.uri.Uri
-import com.deezer.caupain.internal.uri.toFileUri
-import com.deezer.caupain.internal.uri.toLocalPath
-import okio.FileSystem
 import okio.Path
-
-internal actual val Repository.rootPath: Path?
-    get() = try {
-        Uri(url).toLocalPath()
-    } catch (e: IllegalArgumentException) {
-        throw IllegalArgumentException("Invalid repository URI $url", e)
-    }
-
-internal actual fun isRemoteRepositoryUrl(url: String): Boolean = !Uri(url).isFile
-
-/**
- * Creates a local [Repository] from the provided [path]
- */
-public fun Repository(
-    fileSystem: FileSystem,
-    path: Path,
-    componentFilter: ComponentFilter? = null
-): Repository = Repository(
-    url = path.toFileUri(fileSystem).toString(),
-    componentFilter = componentFilter,
-)
 
 internal actual object DefaultMavenLocalResolver : MavenLocalResolver {
 

@@ -234,15 +234,15 @@ class TestProject(
             }
             html {
                 enabled.set(true)
-                outputFile.set(File("${htmlOutputFile.canonicalPath}"))
+                outputFile.set(File("${htmlOutputFile.canonicalFile.invariantSeparatorsPath}"))
             }
             markdown {
                 enabled.set(true)
-                outputFile.set(File("${markdownOutputFile.canonicalPath}"))
+                outputFile.set(File("${markdownOutputFile.canonicalFile.invariantSeparatorsPath}"))
             }
             json {
                 enabled.set(true)
-                outputFile.set(File("${jsonOutputFile.canonicalPath}"))
+                outputFile.set(File("${jsonOutputFile.canonicalFile.invariantSeparatorsPath}"))
             }
         }
         showVersionReferences.set(true)

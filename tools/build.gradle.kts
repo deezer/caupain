@@ -42,8 +42,7 @@ dependencies {
 }
 
 tapmoc {
-    java(17)
-    kotlin(libs.versions.kotlin.get())
+    gradle(libs.versions.gradle.min.version.get())
 }
 
 kotlin {

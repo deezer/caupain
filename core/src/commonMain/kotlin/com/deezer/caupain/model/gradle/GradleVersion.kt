@@ -53,12 +53,12 @@ public class GradleVersion(
     public val version: String,
     public val isSnapshot: Boolean = isGradleSnapshotVersion(version)
 ) {
-    private companion object {
+    internal companion object {
         // Taken from GradleVersionResolver in Gradle sources
-        val GRADLE_VERSION_PATTERN =
+        private val GRADLE_VERSION_PATTERN =
             Regex("((\\d+)(\\.\\d+)+)(-(\\p{Alpha}+)-(\\w+))?(-(SNAPSHOT|\\d{14}([-+]\\d{4})?))?")
 
-        fun isGradleSnapshotVersion(version: String): Boolean {
+        private fun isGradleSnapshotVersion(version: String): Boolean {
             val matchResult = GRADLE_VERSION_PATTERN.matchEntire(version)
             return when {
                 matchResult == null -> false

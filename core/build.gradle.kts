@@ -35,8 +35,7 @@ dependencies {
 }
 
 tapmoc {
-    java(17)
-    kotlin(libs.versions.kotlin.get())
+    gradle(libs.versions.gradle.min.version.get())
 }
 
 fun KotlinNativeTarget.addLinuxLinkerOptions() {
@@ -108,9 +107,6 @@ kotlin {
         }
         nativeMain.get().dependsOn(nonJsMain)
         nativeTest.get().dependsOn(nonJsTest)
-        val nonWindowsMain = create("nonWindowsMain") {
-            dependsOn(nativeMain.get())
-        }
         val unixMain = create("unixMain") {
             dependsOn(nativeMain.get())
         }
@@ -129,7 +125,6 @@ kotlin {
             }
         }
         macosMain {
-            dependsOn(nonWindowsMain)
             dependsOn(unixMain)
             dependencies {
                 implementation(libs.ktor.client.darwin)
@@ -141,7 +136,6 @@ kotlin {
             }
         }
         linuxMain {
-            dependsOn(nonWindowsMain)
             dependsOn(unixMain)
             dependencies {
                 implementation(libs.ktor.client.curl)
@@ -185,9 +179,9 @@ tasks.withType<Detekt> {
 }
 
 buildConfig {
-    buildConfigField("SUPPORTS_LOCAL_REPOSITORY", expect(true))
+    buildConfigField("SUPPORTS_MAVEN_LOCAL", expect(true))
     sourceSets.named("jsMain") {
-        buildConfigField("SUPPORTS_LOCAL_REPOSITORY", false)
+        buildConfigField("SUPPORTS_MAVEN_LOCAL", false)
     }
     // Real home directory of the build machine, to check the platform-specific home dir lookups
     sourceSets.named("nonJsTest") {

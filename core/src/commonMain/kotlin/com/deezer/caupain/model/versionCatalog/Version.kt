@@ -39,6 +39,7 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.serializer
 import net.peanuuutz.tomlkt.TomlDecoder
 import net.peanuuutz.tomlkt.TomlLiteral
 import net.peanuuutz.tomlkt.TomlTable
@@ -188,9 +189,9 @@ public sealed interface Version {
 
 internal class VersionSerializer : KSerializer<Version> {
 
-    private val richSerializer = Version.Rich.serializer()
+    private val richSerializer = serializer<Version.Rich>()
 
-    private val referenceSerializer = Version.Reference.serializer()
+    private val referenceSerializer = serializer<Version.Reference>()
 
     override val descriptor = buildSerialDescriptor(
         serialName = "com.deezer.dependencies.model.versionCatalog.Version",
@@ -250,7 +251,7 @@ internal class VersionSerializer : KSerializer<Version> {
 
 internal class DirectVersionSerializer : KSerializer<Version.Resolved> {
 
-    private val richSerializer = Version.Rich.serializer()
+    private val richSerializer = serializer<Version.Rich>()
 
     override val descriptor = buildSerialDescriptor(
         serialName = "com.deezer.dependencies.model.versionCatalog.Version.Direct",

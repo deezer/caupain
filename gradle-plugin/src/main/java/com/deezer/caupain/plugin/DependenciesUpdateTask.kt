@@ -80,7 +80,6 @@ open class DependenciesUpdateTask @Inject constructor(
     buildFeatures: BuildFeatures,
 ) : DefaultTask() {
 
-    @get:Internal
     private val rootProjectDir = project.rootProject.layout.projectDirectory
 
     @get:Internal
@@ -226,17 +225,14 @@ open class DependenciesUpdateTask @Inject constructor(
         .directoryProperty()
         .convention(project.layout.buildDirectory.dir("cache/dependency-updates"))
 
-    @get:Internal
     private val policies = project.objects.listProperty<Policy>()
 
-    @get:Internal
     private val checkGradleVersion = project
         .providers
         .gradleProperty("caupain.internal.checkGradleVersion")
         .map { it.toBoolean() }
         .orElse(true)
 
-    @get:Internal
     private val stopOnEmptyRepositories = buildFeatures
         .isolatedProjects
         .active

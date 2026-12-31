@@ -1,14 +1,16 @@
 [versions]
 junit = "4.13.2"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
+gradle-min-version = "9.0.0"
+gradle-embedded-kotlin = "2.2.0"
 kotlinx-coroutines = "1.11.0"
 xml-serialization = "1.0.2.1"
-okio = "3.18.2"
-ktor = "3.6.2"
+okio = "3.19.0"
+ktor = "3.6.3"
 kotlinx-io = "0.9.3"
 mordant = "3.1.1"
 okhttp = "5.5.1"
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.8"
 clikt = "5.2.1"
 antlr-kotlin = "1.0.14"
 kotlinx-serialization = "1.13.0"
@@ -23,7 +25,7 @@ kotlinx-serialization-bom = { module = "org.jetbrains.kotlinx:kotlinx-serializat
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 kotlinx-serialization-json-io = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json-io", version.ref = "kotlinx-serialization" }
 kotlinx-serialization-json-okio = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json-okio", version.ref = "kotlinx-serialization" }
-kotlinx-serialization-properties = "io.github.bishiboosh:properties-serializer:1.1.1"
+kotlinx-serialization-properties = "io.github.bishiboosh:properties-serializer:1.2.0"
 xmlutil-core-io = { module = "io.github.pdvrieze.xmlutil:core-io", version.ref = "xml-serialization" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 okio-fake-filesystem = { module = "com.squareup.okio:okio-fakefilesystem", version.ref = "okio" }
@@ -58,11 +60,12 @@ kotlinx-html = "org.jetbrains.kotlinx:kotlinx-html:0.12.0"
 mockwebserver = { module = "com.squareup.okhttp3:mockwebserver3", version.ref = "okhttp" }
 mockwebserver-junit = { module = "com.squareup.okhttp3:mockwebserver3-junit4", version.ref = "okhttp" }
 detekt-libraries = { module = "dev.detekt:detekt-rules-libraries", version.ref = "detekt" }
+r8 = "com.android.tools:r8:9.6.3"
 semver = "io.github.z4kn4fein:semver:3.1.0"
 antlr-kotlin-runtime = { module = "com.strumenta:antlr-kotlin-runtime", version.ref = "antlr-kotlin" }
 app-dirs = "ca.gosyer:kotlin-multiplatform-appdirs:2.0.0"
 commons-text = "org.apache.commons:commons-text:1.15.0"
-test-parameter-injector = "com.google.testparameterinjector:test-parameter-injector:1.25"
+test-parameter-injector = "com.google.testparameterinjector:test-parameter-injector:1.26"
 kotlin-native-utils = { module = "org.jetbrains.kotlin:kotlin-native-utils", version.ref = "kotlin" }
 
 [bundles]
@@ -76,18 +79,19 @@ kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref 
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinx-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlinx-atomicfu = "org.jetbrains.kotlinx.atomicfu:0.33.0"
-dokka = "org.jetbrains.dokka:2.3.0"
+dokka = "org.jetbrains.dokka:2.3.1"
 detekt = { id = "dev.detekt", version.ref = "detekt" }
-mokkery = "dev.mokkery:3.6.0"
+mokkery = "dev.mokkery:3.7.0"
 changelog = "org.jetbrains.changelog:2.5.0"
 antlr-kotlin = { id = "com.strumenta.antlr-kotlin", version.ref = "antlr-kotlin" }
 tapmoc = "com.gradleup.tapmoc:0.5.0"
+shadow = "com.gradleup.shadow:9.6.1"
 build-config = "com.github.gmazzo.buildconfig:6.1.2"
-netflix-nebula-ospackage = "com.netflix.nebula.ospackage-base:14.0.2"
+netflix-nebula-ospackage = "com.netflix.nebula.ospackage-base:14.0.3"
 kotlinx-kover = "org.jetbrains.kotlinx.kover:0.9.11"
 vanniktech-maven-publish = "com.vanniktech.maven.publish:0.37.0"
 gradle-plugin-publish = "com.gradle.plugin-publish:2.2.1"
 dependency-guard = "com.dropbox.dependency-guard:0.5.0"
-cashapp-burst = "app.cash.burst:2.14.0"
+cashapp-burst = "app.cash.burst:2.15.0"
 poko = "dev.drewhamilton.poko:0.23.2"
 testkit-support = "com.autonomousapps.testkit:0.21"

@@ -22,14 +22,13 @@ jobs:
         os: [ macos-latest, ubuntu-latest, windows-latest ]
         include:
           - os: macos-latest
-            TEST_TASK: macosArm64Test
+            TEST_TASK: macosArm64Test jvmTest :gradle-plugin:functionalTest
           - os: windows-latest
-            TEST_TASK: mingwX64Test
+            TEST_TASK: mingwX64Test jvmTest :gradle-plugin:functionalTest
           - os: ubuntu-latest
             TEST_TASK: check
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.os != 'ubuntu-latest' }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     permissions:
       contents: read
       security-events: write
@@ -47,7 +46,7 @@ jobs:
         with:
           job-type: 'test'
       - name: Check
-        run: ./gradlew ${{matrix.TEST_TASK}} --stacktrace --no-configuration-cache -PfromForkedPullRequest=${{github.actor == 'dependabot[bot]' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)}}
+        run: ./gradlew ${{matrix.TEST_TASK}} --continue --stacktrace --no-configuration-cache -PfromForkedPullRequest=${{github.actor == 'dependabot[bot]' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)}}
         env:
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_CENTRAL_SIGNING_PRIVATE_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_CENTRAL_SIGNING_KEY_PASSWORD }}
@@ -94,45 +93,14 @@ jobs:
         with:
           name: check-results-${{ matrix.os }}
           path: '*/build/test-results/**/TEST-*.xml'
-
-  test-completions:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - name: Install shells
-        run: sudo apt-get update && sudo apt-get install -y zsh fish
-      - name: Test completion scripts
-        run: cli/tests/completions/test-all.sh
-
-  test-action:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ ubuntu-latest, macos-latest, windows-latest ]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v7
-      - name: Set up JDK 17
-        uses: actions/setup-java@v6
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-      - name: Setup gradle
-        uses: gradle/actions/setup-gradle@v6
       - name: Build action
+        shell: bash
         run: ./gradlew :github-action:assembleAction --stacktrace --no-configuration-cache
       - name: Test action installation
+        shell: bash
         run: bash github-action/scripts/test-install.sh github-action/build/distributions
       - name: Extract action bundle
+        shell: bash
         run: |
           mkdir -p github-action/build/bundle
           tar -xzf github-action/build/distributions/caupain-github-action.tar.gz -C github-action/build/bundle
@@ -147,6 +115,7 @@ jobs:
         env:
           HAS_UPDATES: ${{ steps.default.outputs.has-updates }}
           UPDATES_COUNT: ${{ steps.default.outputs.updates-count }}
+        shell: bash
         run: |
           [ "$HAS_UPDATES" = "true" ] || { echo "Expected has-updates to be true, was '$HAS_UPDATES'"; exit 1; }
           [ "$UPDATES_COUNT" = "2" ] || { echo "Expected 2 updates, was '$UPDATES_COUNT'"; exit 1; }
@@ -167,11 +136,34 @@ jobs:
         env:
           UPDATES_COUNT: ${{ steps.configured.outputs.updates-count }}
           REPORT_PATHS: ${{ steps.configured.outputs.report-paths }}
+        shell: bash
         run: |
           [ "$UPDATES_COUNT" = "1" ] || { echo "Expected 1 update, was '$UPDATES_COUNT'"; exit 1; }
           printf '%s\n' "$REPORT_PATHS"
           [ -f github-action/build/reports/dependencies-update.md ] || { echo "Missing markdown report"; exit 1; }
           [ -f github-action/build/reports/dependencies-update.json ] || { echo "Missing JSON report"; exit 1; }
+      - name: Configure a local repository
+        # A file URL must be absolute, so the configuration can only be written on the runner
+        shell: bash
+        run: |
+          mkdir -p github-action/build
+          # Windows paths use backslashes and have no leading slash
+          workspace="${GITHUB_WORKSPACE//\\//}"
+          echo "repositories = [ { url = \"file:///${workspace#/}/github-action/fixtures/local-repo\" } ]" \
+            > github-action/build/local-repo.toml
+      - name: Run action with a local repository
+        id: local
+        uses: ./github-action
+        with:
+          bundle-path: github-action/build/bundle
+          version-catalog: github-action/fixtures/local-repo.versions.toml
+          gradle-wrapper-properties: github-action/fixtures/gradle-wrapper.properties
+          config-file: github-action/build/local-repo.toml
+      - name: Check that the local repository was read
+        env:
+          UPDATES_COUNT: ${{ steps.local.outputs.updates-count }}
+        shell: bash
+        run: test "$UPDATES_COUNT" -eq 1
       - name: Run action failing on updates
         id: failing
         uses: ./github-action
@@ -185,8 +177,21 @@ jobs:
       - name: Check that the action failed on updates
         env:
           OUTCOME: ${{ steps.failing.outcome }}
+        shell: bash
         run: |
           [ "$OUTCOME" = "failure" ] || { echo "Expected the step to fail, outcome was '$OUTCOME'"; exit 1; }
+
+  test-completions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install shells
+        run: sudo apt-get update && sudo apt-get install -y zsh fish
+      - name: Test completion scripts
+        run: cli/tests/completions/test-all.sh
 
   test-arm64-deb:
     runs-on: ubuntu-24.04-arm
@@ -230,6 +235,7 @@ jobs:
           annotate_only: true
 
   build:
+    needs: [ test, test-completions ]
     runs-on: macos-latest
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     steps:
@@ -249,6 +255,10 @@ jobs:
         run: ./gradlew :cli:assembleAll :cli:buildAllDebs :github-action:assembleAction --stacktrace --no-configuration-cache
         env:
           ORG_GRADLE_PROJECT_isSnapshot: true
+      - name: Smoke test JVM distribution
+        run: |
+          unzip -q cli/build/distributions/*-jvm.zip -d "$RUNNER_TEMP/jvm-dist"
+          cli/tests/smoke/test-jvm-jar.sh "$RUNNER_TEMP"/jvm-dist/*/bin/caupain
       - name: Upload artifacts
         id: upload_artifact
         uses: actions/upload-artifact@v7
