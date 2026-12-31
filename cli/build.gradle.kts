@@ -28,7 +28,6 @@ plugins {
     alias(libs.plugins.tapmoc)
     alias(libs.plugins.build.config)
     alias(libs.plugins.netflix.nebula.ospackage)
-    alias(libs.plugins.dependency.guard)
     alias(libs.plugins.shadow)
 }
 
@@ -164,13 +163,6 @@ buildConfig {
     }
 
     useKotlinOutput()
-}
-
-dependencyGuard {
-    configuration("jvmMainCompileClasspath")
-    configuration("jvmMainRuntimeClasspath")
-    configuration("metadataCommonMainCompileClasspath")
-    configuration("metadataNativeMainCompileClasspath")
 }
 
 ospackage {
