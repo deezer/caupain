@@ -3,14 +3,20 @@
 ## Unreleased
 
 ### Added
+- Support for local Maven repositories (#117)
 
 ### Changed
+- Available versions resolver now take sensible defaults (#113) 
+- Multiplatforms libs for `core` are now published using the KAR format. This means consumer must use
+KGP >= 2.5.0 to be able to use them. This has been done to limit size according to Central repository
+limits (#121)
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+- Version range parsing (#112)
 
 ### Security
 
