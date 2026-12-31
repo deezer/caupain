@@ -91,6 +91,20 @@ Inputs take precedence over the configuration file, which takes precedence over 
 values. Boolean inputs can only enable an option: setting one to `false` doesn't override a `true`
 value from the configuration file.
 
+### Local repositories
+
+The `mavenLocal` shortcut **does not work** with the action: using it in the configuration file makes
+the action fail, and it is not part of the default repositories. A local repository declared with a
+`file:` URL does work. The URL must be absolute, so for a repository that is part of your checkout,
+use the path of the workspace on the runner:
+
+```toml
+repositories = [
+    "mavenCentral",
+    { url = "file:///home/runner/work/my-repo/my-repo/maven" },
+]
+```
+
 ## Inputs
 
 All inputs are optional.

@@ -227,6 +227,7 @@ reportUpToDateDependencies = true
 
 Local Maven repositories can be used through the `mavenLocal` shortcut (which resolves to
 `~/.m2/repository`) or through a `file:` URL. Credentials are ignored for local repositories.
+The URL must be absolute.
 
 #### Repository component filtering
 

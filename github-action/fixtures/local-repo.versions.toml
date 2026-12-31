@@ -1,0 +1,2 @@
+[libraries]
+local = { module = "com.example:local-library", version = "1.0.0" }

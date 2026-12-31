@@ -172,6 +172,24 @@ jobs:
           printf '%s\n' "$REPORT_PATHS"
           [ -f github-action/build/reports/dependencies-update.md ] || { echo "Missing markdown report"; exit 1; }
           [ -f github-action/build/reports/dependencies-update.json ] || { echo "Missing JSON report"; exit 1; }
+      - name: Configure a local repository
+        # A file URL must be absolute, so the configuration can only be written on the runner
+        run: |
+          mkdir -p github-action/build
+          echo "repositories = [ { url = \"file://$GITHUB_WORKSPACE/github-action/fixtures/local-repo\" } ]" \
+            > github-action/build/local-repo.toml
+      - name: Run action with a local repository
+        id: local
+        uses: ./github-action
+        with:
+          bundle-path: github-action/build/bundle
+          version-catalog: github-action/fixtures/local-repo.versions.toml
+          gradle-wrapper-properties: github-action/fixtures/gradle-wrapper.properties
+          config-file: github-action/build/local-repo.toml
+      - name: Check that the local repository was read
+        env:
+          UPDATES_COUNT: ${{ steps.local.outputs.updates-count }}
+        run: test "$UPDATES_COUNT" -eq 1
       - name: Run action failing on updates
         id: failing
         uses: ./github-action

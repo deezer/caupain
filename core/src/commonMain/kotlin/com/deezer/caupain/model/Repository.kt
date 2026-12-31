@@ -27,10 +27,9 @@ package com.deezer.caupain.model
 
 import com.deezer.caupain.Serializable
 import com.deezer.caupain.core.BuildConfig
-import com.deezer.caupain.internal.Uri
-import com.deezer.caupain.internal.isFile
+import com.deezer.caupain.internal.isFileURI
 import com.deezer.caupain.internal.processRequest
-import com.deezer.caupain.internal.toFileUri
+import com.deezer.caupain.internal.toFileURI
 import com.deezer.caupain.internal.toLocalPath
 import com.deezer.caupain.serialization.xml.DefaultXml
 import dev.drewhamilton.poko.Poko
@@ -68,7 +67,7 @@ public interface Repository : Serializable {
     public val credentials: Credentials?
 
     public val isRemote: Boolean
-        get() = !Uri(url).isFile
+        get() = !isFileURI(url)
 
     @Deprecated("Use credentials instead")
     public val user: String?
@@ -83,13 +82,6 @@ public interface Repository : Serializable {
      */
     public operator fun contains(dependency: Dependency): Boolean
 }
-
-internal val Repository.rootPath: Path?
-    get() = try {
-        Uri(url).toLocalPath()
-    } catch (e: IllegalArgumentException) {
-        throw IllegalArgumentException("Invalid repository URI $url", e)
-    }
 
 /**
  * Represents credentials for accessing a repository.
@@ -186,7 +178,7 @@ public fun Repository(
     path: Path,
     componentFilter: ComponentFilter? = null
 ): Repository = Repository(
-    url = path.toFileUri(fileSystem).toString(),
+    url = requireNotNull(toFileURI(fileSystem = fileSystem, path = path)),
     componentFilter = componentFilter,
 )
 
@@ -384,7 +376,7 @@ internal suspend inline fun <reified T, R> Repository.retrieveResource(
             val rootPath = if (this is MavenLocal) {
                 mavenLocalResolver.resolveMavenLocalRepositoryPath()
             } else {
-                this.rootPath
+                toLocalPath(url)
             } ?: throw FileNotFoundException("Unable to find repository root path")
             val resourcePath = builder.applyTo(rootPath)
             if (!fileSystem.exists(resourcePath)) {
@@ -426,7 +418,7 @@ internal suspend inline fun <reified T, R> Repository.retrieveResource(
             val rootPath = if (this is MavenLocal) {
                 mavenLocalResolver.resolveMavenLocalRepositoryPath()
             } else {
-                this.rootPath
+                toLocalPath(url)
             } ?: throw FileNotFoundException("Unable to find repository root path")
             val resourcePath = builder.applyTo(rootPath)
             if (!fileSystem.exists(resourcePath)) {

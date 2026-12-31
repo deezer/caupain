@@ -170,6 +170,10 @@ val bundledPackages = providers.of(RootPackages::class) {
 
 tasks.shadowJar {
     archiveClassifier = ""
+    // The merging transformers only see all the duplicates if they are included
+    filesMatching(listOf("META-INF/services/**", "META-INF/**/*.kotlin_module")) {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
     mergeServiceFiles()
     dependencies {
         providedByGradle.forEach { exclude(dependency("$it:.*")) }

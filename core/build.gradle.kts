@@ -107,17 +107,8 @@ kotlin {
         }
         nativeMain.get().dependsOn(nonJsMain)
         nativeTest.get().dependsOn(nonJsTest)
-        val nonWindowsMain = create("nonWindowsMain") {
-            dependsOn(nativeMain.get())
-        }
-        val nonWindowsTest = create("nonWindowsTest") {
-            dependsOn(nativeTest.get())
-        }
         val unixMain = create("unixMain") {
             dependsOn(nativeMain.get())
-        }
-        val unixTest = create("unixTest") {
-            dependsOn(nativeTest.get())
         }
         jvmMain {
             dependsOn(nonJsMain)
@@ -134,28 +125,21 @@ kotlin {
             }
         }
         macosMain {
-            dependsOn(nonWindowsMain)
             dependsOn(unixMain)
             dependencies {
                 implementation(libs.ktor.client.darwin)
             }
         }
-        macosTest.get().dependsOn(nonWindowsTest)
         mingwMain {
             dependencies {
                 implementation(libs.ktor.client.winhttp)
             }
         }
         linuxMain {
-            dependsOn(nonWindowsMain)
             dependsOn(unixMain)
             dependencies {
                 implementation(libs.ktor.client.curl)
             }
-        }
-        linuxTest.get().apply { 
-            dependsOn(nonWindowsTest)
-            dependsOn(unixTest)
         }
         jsMain {
             dependencies {
