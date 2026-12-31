@@ -25,26 +25,14 @@
 
 package com.deezer.caupain.internal
 
-import okio.Path.Companion.toPath
-import org.junit.Assume.assumeFalse
-import org.junit.Assume.assumeTrue
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class FileUrisJVMTest {
 
-    private val isWindows = System.getProperty("os.name").startsWith("Windows")
-
+    // java.io.File(URI) rejects a host on every OS, Windows included
     @Test
-    fun testHostIsUncShareOnWindows() {
-        assumeTrue(isWindows)
-        assertEquals("\\\\server\\share\\repo".toPath(), toLocalPath("file://server/share/repo"))
-    }
-
-    @Test
-    fun testHostIsRejectedOutsideWindows() {
-        assumeFalse(isWindows)
+    fun testHostIsRejected() {
         assertNull(toLocalPath("file://server/share/repo"))
     }
 }

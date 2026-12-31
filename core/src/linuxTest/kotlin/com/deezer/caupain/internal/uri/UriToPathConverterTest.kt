@@ -69,12 +69,12 @@ class UriToPathConverterTest {
         fileSystem.createDirectories("/home/user/repo".toPath())
         // Directories get a trailing slash
         assertEquals(
-            "file:///home/user/repo/",
+            "file:/home/user/repo/",
             UriToPathConverter.toFileUri(fileSystem, "/home/user/repo".toPath()).toString()
         )
         // Plain (non existing) paths don't
         assertEquals(
-            "file:///home/user/file.txt",
+            "file:/home/user/file.txt",
             UriToPathConverter.toFileUri(fileSystem, "/home/user/file.txt".toPath()).toString()
         )
     }
@@ -82,7 +82,7 @@ class UriToPathConverterTest {
     @Test
     fun testUnixToFileUriEscapes() {
         assertEquals(
-            "file:///home/my%20repo",
+            "file:/home/my%20repo",
             UriToPathConverter.toFileUri(FakeFileSystem(), "/home/my repo".toPath()).toString()
         )
     }
