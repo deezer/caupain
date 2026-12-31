@@ -22,13 +22,12 @@ jobs:
         os: [ macos-latest, ubuntu-latest, windows-latest ]
         include:
           - os: macos-latest
-            TEST_TASK: macosArm64Test
+            TEST_TASK: macosArm64Test jvmTest :gradle-plugin:functionalTest
           - os: windows-latest
-            TEST_TASK: mingwX64Test
+            TEST_TASK: mingwX64Test jvmTest :gradle-plugin:functionalTest
           - os: ubuntu-latest
             TEST_TASK: check
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.os != 'ubuntu-latest' }}
     timeout-minutes: 40
     permissions:
       contents: read
