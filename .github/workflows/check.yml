@@ -175,7 +175,9 @@ jobs:
         # A file URL must be absolute, so the configuration can only be written on the runner
         run: |
           mkdir -p github-action/build
-          echo "repositories = [ { url = \"file://$GITHUB_WORKSPACE/github-action/fixtures/local-repo\" } ]" \
+          # Windows paths use backslashes and have no leading slash
+          workspace="${GITHUB_WORKSPACE//\\//}"
+          echo "repositories = [ { url = \"file:///${workspace#/}/github-action/fixtures/local-repo\" } ]" \
             > github-action/build/local-repo.toml
       - name: Run action with a local repository
         id: local
