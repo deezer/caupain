@@ -119,23 +119,20 @@ kotlin {
 }
 
 val shadowJar = tasks.named<ShadowJar>("shadowJar") {
-    // Service files must all reach the merging transformer
-    filesMatching("META-INF/services/**") { duplicatesStrategy = DuplicatesStrategy.INCLUDE }
+    // Merged files must all reach their transformer
+    filesMatching(listOf("META-INF/services/**", "META-INF/*.kotlin_module")) {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
     mergeServiceFiles()
-    manifest { attributes("Main-Class" to "com.deezer.caupain.cli.JvmMainKt") }
+    manifest {
+        attributes(
+            "Main-Class" to "com.deezer.caupain.cli.JvmMainKt",
+            // For `java -jar`, the start scripts pass the equivalent JVM option
+            "Enable-Native-Access" to "ALL-UNNAMED",
+        )
+    }
     minimize {
-        r8 {
-            // External policy JARs link against these at runtime
-            keepRules.add("-keep class com.deezer.caupain.** { *; }")
-            keepRules.add("-keep class kotlin.** { *; }")
-            // Accessed from native code
-            keepRules.add("-keep class com.sun.jna.** { *; }")
-            keepRules.add("-keep class * implements com.sun.jna.** { *; }")
-            // Optional TLS providers referenced by OkHttp
-            keepRules.add("-dontwarn org.bouncycastle.**")
-            keepRules.add("-dontwarn org.conscrypt.**")
-            keepRules.add("-dontwarn org.openjsse.**")
-        }
+        r8 { keepRuleFiles.from("r8-rules.pro") }
     }
 }
 
@@ -153,7 +150,14 @@ extensions.configure<DistributionContainer> {
 tasks
     .withType<CreateStartScripts>()
     .matching { it.name == "startScriptsForJvm" }
-    .configureEach { classpath = files(shadowJar) }
+    .configureEach {
+        classpath = files(shadowJar)
+        // JNA loads native code, which recent JDKs warn about
+        defaultJvmOpts = listOf("--enable-native-access=ALL-UNNAMED")
+    }
+
+// The default R8 can't read the metadata of our Kotlin version
+dependencies { "shadowR8"(libs.r8) }
 
 buildConfig {
     buildConfigField("VERSION", version.toString())
