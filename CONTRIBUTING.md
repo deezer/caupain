@@ -18,6 +18,19 @@ in your IDE and use the [`detekt.yml`](code-quality/detekt.yml) as configuration
 2. You may merge the Pull Request in once you have the sign-off of one other developer, or if you
    do not have permission to do that, you may request the reviewer to merge it for you.
 
+## LLM-assisted development
+
+Using LLMs to help develop Caupain is not forbidden, but they should only be used as assistance:
+
+* Every pull request must be human-led. Pull requests opened or driven by an agent on its own are not
+  accepted.
+* You must be able to explain all the code you submit, even if you did not write it yourself. You are
+  responsible for it, and for answering the review comments.
+* If you used an LLM, disclose it in the pull request description: which tool, and what it was used
+  for.
+
+Instructions for coding agents are in [`AGENTS.md`](AGENTS.md).
+
 ## Code of Conduct
 
 ### Our Pledge
