@@ -10,6 +10,7 @@ import com.deezer.caupain.tasks.CreateChocolateyFilesTask
 import com.deezer.caupain.tasks.GenerateCliDocsTask
 import com.deezer.caupain.tasks.RenameCurrentBinaryTask
 import com.deezer.caupain.tasks.UpdateCliDocsTask
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import com.netflix.gradle.plugins.deb.Deb
 import com.netflix.gradle.plugins.packaging.ProjectPackagingExtension
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
@@ -28,6 +29,7 @@ plugins {
     alias(libs.plugins.build.config)
     alias(libs.plugins.netflix.nebula.ospackage)
     alias(libs.plugins.dependency.guard)
+    alias(libs.plugins.shadow)
 }
 
 fun org.jetbrains.kotlin.gradle.plugin.mpp.NativeBinary.addLinuxLinkerOpts() {
@@ -116,6 +118,43 @@ kotlin {
         mingwTest.get().dependsOn(nonLinuxOrMacTest)
     }
 }
+
+val shadowJar = tasks.named<ShadowJar>("shadowJar") {
+    // Service files must all reach the merging transformer
+    filesMatching("META-INF/services/**") { duplicatesStrategy = DuplicatesStrategy.INCLUDE }
+    mergeServiceFiles()
+    manifest { attributes("Main-Class" to "com.deezer.caupain.cli.JvmMainKt") }
+    minimize {
+        r8 {
+            // External policy JARs link against these at runtime
+            keepRules.add("-keep class com.deezer.caupain.** { *; }")
+            keepRules.add("-keep class kotlin.** { *; }")
+            // Accessed from native code
+            keepRules.add("-keep class com.sun.jna.** { *; }")
+            keepRules.add("-keep class * implements com.sun.jna.** { *; }")
+            // Optional TLS providers referenced by OkHttp
+            keepRules.add("-dontwarn org.bouncycastle.**")
+            keepRules.add("-dontwarn org.conscrypt.**")
+            keepRules.add("-dontwarn org.openjsse.**")
+        }
+    }
+}
+
+// The JVM distribution ships the minimized jar in place of all the jars it was built from
+extensions.configure<DistributionContainer> {
+    matching { it.name == "jvm" }.configureEach {
+        contents {
+            // Also applies to the child spec below, hence the exception for the minimized jar
+            exclude { it.name.endsWith(".jar") && !it.name.endsWith("-all.jar") }
+            into("lib") { from(shadowJar) }
+        }
+    }
+}
+
+tasks
+    .withType<CreateStartScripts>()
+    .matching { it.name == "startScriptsForJvm" }
+    .configureEach { classpath = files(shadowJar) }
 
 buildConfig {
     buildConfigField("VERSION", version.toString())

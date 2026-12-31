@@ -25,6 +25,10 @@ jobs:
           job-type: 'build'
       - name: Build binaries and packages
         run: ./gradlew :cli:assembleAll :cli:buildAllDebs :cli:buildChoco --stacktrace --no-configuration-cache
+      - name: Smoke test JVM distribution
+        run: |
+          unzip -q cli/build/distributions/*-jvm.zip -d "$RUNNER_TEMP/jvm-dist"
+          cli/tests/smoke/test-jvm-jar.sh "$RUNNER_TEMP"/jvm-dist/*/bin/caupain
       - name: Create release notes
         run: ./gradlew getChangelog --no-header --no-summary
       - name: Upload release artifacts
