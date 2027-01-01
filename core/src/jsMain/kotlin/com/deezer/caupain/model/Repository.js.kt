@@ -25,9 +25,27 @@
 
 package com.deezer.caupain.model
 
-import okio.Path
+/**
+ * Default repositories for dependency resolution.
+ */
+public actual object DefaultRepositories {
+    /**
+     * Represents the Google Maven repository.
+     */
+    public actual val google: Repository = CommonDefaultRepositories.google
 
-internal actual object DefaultMavenLocalResolver : MavenLocalResolver {
+    /**
+     * Represents the Maven Central repository.
+     */
+    public actual val mavenCentral: Repository = CommonDefaultRepositories.mavenCentral
 
-    actual override fun resolveMavenLocalRepositoryPath(): Path? = null
+    /**
+     * Represents the Gradle Plugin repository.
+     */
+    public actual val gradlePlugins: Repository = CommonDefaultRepositories.gradlePlugins
+
+    /**
+     * Returns a list of all default repositories.
+     */
+    public actual val all: List<Repository> = listOf(google, mavenCentral, gradlePlugins)
 }

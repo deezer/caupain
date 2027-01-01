@@ -29,7 +29,6 @@ import com.deezer.caupain.model.DefaultRepositories
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
 import com.deezer.caupain.model.Logger
-import com.deezer.caupain.model.MavenLocalResolver
 import com.deezer.caupain.model.Repository
 import com.deezer.caupain.model.maven.MavenInfo
 import com.deezer.caupain.model.maven.Metadata
@@ -60,13 +59,7 @@ class LocalRepositoryResolverTest {
     private val fileSystem = FakeFileSystem()
     private val testDispatcher = UnconfinedTestDispatcher()
     private val localRoot = absoluteTestPath("/local/repo")
-    private val mavenLocalRoot = absoluteTestPath("/home/.m2/repository")
-
-    private var mavenLocalPath: Path? = mavenLocalRoot
-
-    private val mavenLocalResolver = object : MavenLocalResolver {
-        override fun resolveMavenLocalRepositoryPath(): Path? = mavenLocalPath
-    }
+    private val mavenLocalRoot = requireNotNull(DefaultRepositories.mavenLocal.localPath)
 
     private lateinit var engine: MockEngine
     private lateinit var httpClient: HttpClient
@@ -87,12 +80,10 @@ class LocalRepositoryResolverTest {
             fileSystem = fileSystem,
             httpClient = httpClient,
             ioDispatcher = testDispatcher,
-            mavenLocalResolver = mavenLocalResolver,
         )
         infoResolver = DefaultMavenInfoResolver(
             httpClient = httpClient,
             fileSystem = fileSystem,
-            mavenLocalResolver = mavenLocalResolver,
             ioDispatcher = testDispatcher,
             logger = Logger.EMPTY,
         )
@@ -215,8 +206,10 @@ class LocalRepositoryResolverTest {
 
     @Test
     fun testMavenLocalUnresolvable() = runTest(testDispatcher) {
-        mavenLocalPath = null
-        val result = versionsResolver.getAvailableVersions(request(DefaultRepositories.mavenLocal))
+        val repository = object : Repository by DefaultRepositories.mavenLocal {
+            override val localPath: Path? = null
+        }
+        val result = versionsResolver.getAvailableVersions(request(repository))
         assertIs<DependencyNotFoundException>(result.exceptionOrNull())
     }
 

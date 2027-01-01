@@ -26,7 +26,6 @@
 package com.deezer.caupain.resolver
 
 import com.deezer.caupain.internal.HttpException
-import com.deezer.caupain.NoMavenLocalResolver
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
 import com.deezer.caupain.model.Repository
@@ -112,7 +111,6 @@ class AvailableVersionsResolverTest {
         resolver = DefaultAvailableVersionsResolver(
             fileSystem = fileSystem,
             httpClient = httpClient,
-            mavenLocalResolver = NoMavenLocalResolver,
             ioDispatcher = testDispatcher
         )
     }

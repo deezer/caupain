@@ -29,10 +29,8 @@ import com.deezer.caupain.internal.DefaultFileSystem
 import com.deezer.caupain.internal.HttpException
 import com.deezer.caupain.internal.IODispatcher
 import com.deezer.caupain.internal.mapError
-import com.deezer.caupain.model.DefaultMavenLocalResolver
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
-import com.deezer.caupain.model.MavenLocalResolver
 import com.deezer.caupain.model.Repository
 import com.deezer.caupain.model.group
 import com.deezer.caupain.model.maven.Metadata
@@ -72,11 +70,9 @@ public interface AvailableVersionsResolver : AutoCloseable {
 public fun AvailableVersionsResolver(
     fileSystem: FileSystem = DefaultFileSystem,
     ioDispatcher: CoroutineDispatcher = IODispatcher,
-    mavenLocalResolver: MavenLocalResolver = DefaultMavenLocalResolver,
 ): AvailableVersionsResolver = DefaultAvailableVersionsResolver(
     fileSystem = fileSystem,
     ioDispatcher = ioDispatcher,
-    mavenLocalResolver = mavenLocalResolver,
     manageHttpClient = true,
 )
 
@@ -97,7 +93,6 @@ internal class DefaultAvailableVersionsResolver(
         }
     },
     private val ioDispatcher: CoroutineDispatcher,
-    private val mavenLocalResolver: MavenLocalResolver,
     private val manageHttpClient: Boolean = false,
 ) : AvailableVersionsResolver {
 
@@ -160,7 +155,6 @@ internal class DefaultAvailableVersionsResolver(
         return repository.retrieveResource<Metadata, Versioning>(
             fileSystem = fileSystem,
             httpClient = httpClient,
-            mavenLocalResolver = mavenLocalResolver,
             transform = { it.versioning }
         ) {
             appendPathSegments(group.split('.'))

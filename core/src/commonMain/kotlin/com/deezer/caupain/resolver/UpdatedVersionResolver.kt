@@ -28,7 +28,6 @@ import com.deezer.caupain.internal.HttpException
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
 import com.deezer.caupain.model.Logger
-import com.deezer.caupain.model.MavenLocalResolver
 import com.deezer.caupain.model.Policy
 import com.deezer.caupain.model.Repository
 import com.deezer.caupain.model.versionCatalog.Version
@@ -103,7 +102,6 @@ public interface UpdatedVersionResolver {
 internal class DefaultUpdatedVersionResolver(
     fileSystem: FileSystem,
     httpClient: HttpClient,
-    mavenLocalResolver: MavenLocalResolver,
     private val repositories: List<Repository>,
     private val pluginRepositories: List<Repository>,
     private val logger: Logger,
@@ -114,14 +112,12 @@ internal class DefaultUpdatedVersionResolver(
     mavenInfoResolver: MavenInfoResolver = DefaultMavenInfoResolver(
         fileSystem = fileSystem,
         httpClient = httpClient,
-        mavenLocalResolver = mavenLocalResolver,
         ioDispatcher = ioDispatcher,
         logger = logger,
     ),
     versionsResolver: AvailableVersionsResolver = DefaultAvailableVersionsResolver(
         fileSystem = fileSystem,
         httpClient = httpClient,
-        mavenLocalResolver = mavenLocalResolver,
         ioDispatcher = ioDispatcher,
     )
 ) : UpdatedVersionResolver {

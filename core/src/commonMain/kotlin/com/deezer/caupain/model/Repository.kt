@@ -26,7 +26,6 @@
 package com.deezer.caupain.model
 
 import com.deezer.caupain.Serializable
-import com.deezer.caupain.core.BuildConfig
 import com.deezer.caupain.internal.isFileURI
 import com.deezer.caupain.internal.processRequest
 import com.deezer.caupain.internal.toFileURI
@@ -65,6 +64,9 @@ public interface Repository : Serializable {
     public val url: String
 
     public val credentials: Credentials?
+
+    public val localPath: Path?
+        get() = if (isRemote) null else toLocalPath(url)
 
     public val isRemote: Boolean
         get() = !isFileURI(url)
@@ -211,17 +213,6 @@ internal data class DefaultRepository(
     }
 }
 
-internal object MavenLocal : Repository {
-
-    override val url: String = "file://mavenLocal"
-
-    override val credentials: Credentials? = null
-
-    override val isRemote: Boolean = false
-
-    override fun contains(dependency: Dependency): Boolean = true
-}
-
 /**
  * Represents a filter for components in a repository. If used in the [Repository], only the [Dependency]
  * that match the filter will be checked against the given [Repository].
@@ -353,7 +344,6 @@ internal class RepositoryRequestBuilder {
 internal suspend inline fun <reified T, R> Repository.retrieveResource(
     fileSystem: FileSystem,
     httpClient: HttpClient,
-    mavenLocalResolver: MavenLocalResolver,
     default: R,
     transform: (T) -> R,
     onRecoverableError: (Throwable) -> Unit = {},
@@ -373,11 +363,8 @@ internal suspend inline fun <reified T, R> Repository.retrieveResource(
         )
     } else {
         try {
-            val rootPath = if (this is MavenLocal) {
-                mavenLocalResolver.resolveMavenLocalRepositoryPath()
-            } else {
-                toLocalPath(url)
-            } ?: throw FileNotFoundException("Unable to find repository root path")
+            val rootPath = localPath
+                ?: throw FileNotFoundException("Unable to find repository root path")
             val resourcePath = builder.applyTo(rootPath)
             if (!fileSystem.exists(resourcePath)) {
                 throw FileNotFoundException("Path $resourcePath does not exist")
@@ -399,7 +386,6 @@ internal suspend inline fun <reified T, R> Repository.retrieveResource(
 internal suspend inline fun <reified T, R> Repository.retrieveResource(
     fileSystem: FileSystem,
     httpClient: HttpClient,
-    mavenLocalResolver: MavenLocalResolver,
     transform: (T) -> R,
     buildRequest: RepositoryRequestBuilder.() -> Unit,
 ): Result<R> {
@@ -415,11 +401,8 @@ internal suspend inline fun <reified T, R> Repository.retrieveResource(
         )
     } else {
         runCatching {
-            val rootPath = if (this is MavenLocal) {
-                mavenLocalResolver.resolveMavenLocalRepositoryPath()
-            } else {
-                toLocalPath(url)
-            } ?: throw FileNotFoundException("Unable to find repository root path")
+            val rootPath = localPath
+                ?: throw FileNotFoundException("Unable to find repository root path")
             val resourcePath = builder.applyTo(rootPath)
             if (!fileSystem.exists(resourcePath)) {
                 throw FileNotFoundException("Path $resourcePath does not exist")
@@ -435,7 +418,6 @@ internal suspend inline fun <reified T, R> Repository.retrieveResource(
 internal suspend inline fun <reified R> Repository.retrieveResource(
     fileSystem: FileSystem,
     httpClient: HttpClient,
-    mavenLocalResolver: MavenLocalResolver,
     default: R,
     onRecoverableError: (Throwable) -> Unit = {},
     buildRequest: RepositoryRequestBuilder.() -> Unit,
@@ -443,7 +425,6 @@ internal suspend inline fun <reified R> Repository.retrieveResource(
     return retrieveResource<R, R>(
         fileSystem = fileSystem,
         httpClient = httpClient,
-        mavenLocalResolver = mavenLocalResolver,
         default = default,
         transform = { it },
         onRecoverableError = onRecoverableError,
@@ -451,58 +432,36 @@ internal suspend inline fun <reified R> Repository.retrieveResource(
     )
 }
 
-/**
- * Resolver for the local maven repository
- */
-public interface MavenLocalResolver {
+internal object CommonDefaultRepositories {
 
-    /**
-     * Returns the path of the maven local repository
-     */
-    public fun resolveMavenLocalRepositoryPath(): Path?
-}
+    val google: Repository = Repository("https://dl.google.com/dl/android/maven2")
 
-internal expect object DefaultMavenLocalResolver : MavenLocalResolver {
+    val mavenCentral: Repository = Repository("https://repo.maven.apache.org/maven2")
 
-    override fun resolveMavenLocalRepositoryPath(): Path?
+    val gradlePlugins: Repository = Repository("https://plugins.gradle.org/m2")
 }
 
 /**
  * Default repositories for dependency resolution.
  */
-public object DefaultRepositories {
+public expect object DefaultRepositories {
     /**
      * Represents the Google Maven repository.
      */
-    public val google: Repository = Repository("https://dl.google.com/dl/android/maven2")
+    public val google: Repository
 
     /**
      * Represents the Maven Central repository.
      */
-    public val mavenCentral: Repository = Repository("https://repo.maven.apache.org/maven2")
+    public val mavenCentral: Repository
 
     /**
      * Represents the Gradle Plugin repository.
      */
-    public val gradlePlugins: Repository = Repository("https://plugins.gradle.org/m2")
-
-    /**
-     * Represents the Maven Local repository. Unsupported on JS.
-     */
-    public val mavenLocal: Repository
-        get() = if (BuildConfig.SUPPORTS_MAVEN_LOCAL) {
-            MavenLocal
-        } else {
-            throw UnsupportedOperationException("Local repository not supported on this platform")
-        }
+    public val gradlePlugins: Repository
 
     /**
      * Returns a list of all default repositories.
      */
-    public val all: List<Repository> = buildList {
-        add(mavenCentral)
-        add(google)
-        add(gradlePlugins)
-        if (BuildConfig.SUPPORTS_MAVEN_LOCAL) add(mavenLocal)
-    }
+    public val all: List<Repository>
 }

@@ -24,7 +24,6 @@
 
 package com.deezer.caupain.resolver
 
-import com.deezer.caupain.NoMavenLocalResolver
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
 import com.deezer.caupain.model.Logger
@@ -241,7 +240,6 @@ class UpdatedVersionResolverTest {
     private fun createResolver(verifyExistence: Boolean = false): DefaultUpdatedVersionResolver {
         return DefaultUpdatedVersionResolver(
             fileSystem = FakeFileSystem(),
-            mavenLocalResolver = NoMavenLocalResolver,
             httpClient = HttpClient(MockEngine { respond("", HttpStatusCode.NotFound) }),
             repositories = listOf(SIGNED_REPOSITORY, BASE_REPOSITORY),
             pluginRepositories = listOf(BASE_REPOSITORY, SIGNED_REPOSITORY),

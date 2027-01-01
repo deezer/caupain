@@ -42,10 +42,10 @@ public final class com/deezer/caupain/DependencyUpdateChecker$Progress$Indetermi
 }
 
 public final class com/deezer/caupain/DependencyUpdateCheckerKt {
-	public static final fun DependencyUpdateChecker (Lcom/deezer/caupain/model/Configuration;Lcom/deezer/caupain/model/GradleConfiguration;Lcom/deezer/caupain/model/Logger;Lcom/deezer/caupain/resolver/SelfUpdateResolver;Lcom/deezer/caupain/model/MavenLocalResolver;Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;Ljava/util/List;)Lcom/deezer/caupain/DependencyUpdateChecker;
-	public static final fun DependencyUpdateChecker (Lcom/deezer/caupain/model/Configuration;Ljava/lang/String;Lcom/deezer/caupain/model/Logger;Lcom/deezer/caupain/resolver/SelfUpdateResolver;Lcom/deezer/caupain/model/MavenLocalResolver;Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;Ljava/util/List;Ljava/lang/String;)Lcom/deezer/caupain/DependencyUpdateChecker;
-	public static synthetic fun DependencyUpdateChecker$default (Lcom/deezer/caupain/model/Configuration;Lcom/deezer/caupain/model/GradleConfiguration;Lcom/deezer/caupain/model/Logger;Lcom/deezer/caupain/resolver/SelfUpdateResolver;Lcom/deezer/caupain/model/MavenLocalResolver;Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;Ljava/util/List;ILjava/lang/Object;)Lcom/deezer/caupain/DependencyUpdateChecker;
-	public static synthetic fun DependencyUpdateChecker$default (Lcom/deezer/caupain/model/Configuration;Ljava/lang/String;Lcom/deezer/caupain/model/Logger;Lcom/deezer/caupain/resolver/SelfUpdateResolver;Lcom/deezer/caupain/model/MavenLocalResolver;Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/deezer/caupain/DependencyUpdateChecker;
+	public static final fun DependencyUpdateChecker (Lcom/deezer/caupain/model/Configuration;Lcom/deezer/caupain/model/GradleConfiguration;Lcom/deezer/caupain/model/Logger;Lcom/deezer/caupain/resolver/SelfUpdateResolver;Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;Ljava/util/List;)Lcom/deezer/caupain/DependencyUpdateChecker;
+	public static final fun DependencyUpdateChecker (Lcom/deezer/caupain/model/Configuration;Ljava/lang/String;Lcom/deezer/caupain/model/Logger;Lcom/deezer/caupain/resolver/SelfUpdateResolver;Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;Ljava/util/List;Ljava/lang/String;)Lcom/deezer/caupain/DependencyUpdateChecker;
+	public static synthetic fun DependencyUpdateChecker$default (Lcom/deezer/caupain/model/Configuration;Lcom/deezer/caupain/model/GradleConfiguration;Lcom/deezer/caupain/model/Logger;Lcom/deezer/caupain/resolver/SelfUpdateResolver;Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;Ljava/util/List;ILjava/lang/Object;)Lcom/deezer/caupain/DependencyUpdateChecker;
+	public static synthetic fun DependencyUpdateChecker$default (Lcom/deezer/caupain/model/Configuration;Ljava/lang/String;Lcom/deezer/caupain/model/Logger;Lcom/deezer/caupain/resolver/SelfUpdateResolver;Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/deezer/caupain/DependencyUpdateChecker;
 }
 
 public abstract interface class com/deezer/caupain/DependencyVersionsReplacer {
@@ -699,10 +699,6 @@ public final class com/deezer/caupain/model/Logger$DefaultImpls {
 	public static synthetic fun warn$default (Lcom/deezer/caupain/model/Logger;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)V
 }
 
-public abstract interface class com/deezer/caupain/model/MavenLocalResolver {
-	public abstract fun resolveMavenLocalRepositoryPath ()Lokio/Path;
-}
-
 public final class com/deezer/caupain/model/PasswordCredentials : com/deezer/caupain/model/Credentials {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 	public fun configureAuthentication (Lio/ktor/client/request/HttpRequestBuilder;)V
@@ -789,6 +785,7 @@ public final class com/deezer/caupain/model/Repositories {
 public abstract interface class com/deezer/caupain/model/Repository : java/io/Serializable {
 	public abstract fun contains (Lcom/deezer/caupain/model/Dependency;)Z
 	public abstract fun getCredentials ()Lcom/deezer/caupain/model/Credentials;
+	public fun getLocalPath ()Lokio/Path;
 	public fun getPassword ()Ljava/lang/String;
 	public abstract fun getUrl ()Ljava/lang/String;
 	public fun getUser ()Ljava/lang/String;
@@ -796,6 +793,7 @@ public abstract interface class com/deezer/caupain/model/Repository : java/io/Se
 }
 
 public final class com/deezer/caupain/model/Repository$DefaultImpls {
+	public static fun getLocalPath (Lcom/deezer/caupain/model/Repository;)Lokio/Path;
 	public static fun getPassword (Lcom/deezer/caupain/model/Repository;)Ljava/lang/String;
 	public static fun getUser (Lcom/deezer/caupain/model/Repository;)Ljava/lang/String;
 	public static fun isRemote (Lcom/deezer/caupain/model/Repository;)Z
@@ -1187,8 +1185,8 @@ public abstract interface class com/deezer/caupain/resolver/AvailableVersionsRes
 }
 
 public final class com/deezer/caupain/resolver/AvailableVersionsResolverKt {
-	public static final fun AvailableVersionsResolver (Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/deezer/caupain/model/MavenLocalResolver;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
-	public static synthetic fun AvailableVersionsResolver$default (Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/deezer/caupain/model/MavenLocalResolver;ILjava/lang/Object;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
+	public static final fun AvailableVersionsResolver (Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
+	public static synthetic fun AvailableVersionsResolver$default (Lokio/FileSystem;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lcom/deezer/caupain/resolver/AvailableVersionsResolver;
 }
 
 public final class com/deezer/caupain/resolver/DependencyNotFoundException : java/lang/Exception {

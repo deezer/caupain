@@ -24,7 +24,6 @@
 
 package com.deezer.caupain.resolver
 
-import com.deezer.caupain.NoMavenLocalResolver
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
 import com.deezer.caupain.model.Logger
@@ -90,7 +89,6 @@ class MavenInfoResolverTest {
         }
         resolver = DefaultMavenInfoResolver(
             fileSystem = fileSystem,
-            mavenLocalResolver = NoMavenLocalResolver,
             httpClient = HttpClient(engine) {
                 install(ContentNegotiation) {
                     serialization(ContentType.Any, DefaultXml)

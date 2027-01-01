@@ -51,8 +51,8 @@ class LocalRepositoryTest {
     }
 
     @Test
-    fun testDefaultMavenLocalResolver() {
-        val path = DefaultMavenLocalResolver.resolveMavenLocalRepositoryPath()
+    fun testMavenLocalPath() {
+        val path = DefaultRepositories.mavenLocal.localPath
         assertEquals(".m2/repository", path?.let { "${it.parent?.name}/${it.name}" })
     }
 }

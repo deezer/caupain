@@ -28,8 +28,51 @@ package com.deezer.caupain.model
 import com.deezer.caupain.internal.HOME_DIR
 import okio.Path
 
-internal actual object DefaultMavenLocalResolver : MavenLocalResolver {
+internal object MavenLocal : Repository {
 
-    actual override fun resolveMavenLocalRepositoryPath(): Path? =
-        HOME_DIR?.div(".m2")?.div("repository")
+    override val url: String = "file://mavenLocal"
+
+    override val credentials: Credentials? = null
+
+    override val isRemote: Boolean = false
+
+    override val localPath: Path?
+        get() = HOME_DIR?.div(".m2")?.div("repository")
+
+    override fun contains(dependency: Dependency): Boolean = true
+}
+
+/**
+ * Default repositories for dependency resolution.
+ */
+public actual object DefaultRepositories {
+    /**
+     * Represents the Google Maven repository.
+     */
+    public actual val google: Repository = CommonDefaultRepositories.google
+
+    /**
+     * Represents the Maven Central repository.
+     */
+    public actual val mavenCentral: Repository = CommonDefaultRepositories.mavenCentral
+
+    /**
+     * Represents the Gradle Plugin repository.
+     */
+    public actual val gradlePlugins: Repository = CommonDefaultRepositories.gradlePlugins
+
+    /**
+     * Represents the Maven Local repository.
+     */
+    public val mavenLocal: Repository = MavenLocal
+
+    /**
+     * Returns a list of all default repositories.
+     */
+    public actual val all: List<Repository> = listOf(
+        google,
+        mavenCentral,
+        gradlePlugins,
+        mavenLocal,
+    )
 }

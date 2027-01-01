@@ -179,10 +179,6 @@ tasks.withType<Detekt> {
 }
 
 buildConfig {
-    buildConfigField("SUPPORTS_MAVEN_LOCAL", expect(true))
-    sourceSets.named("jsMain") {
-        buildConfigField("SUPPORTS_MAVEN_LOCAL", false)
-    }
     // Real home directory of the build machine, to check the platform-specific home dir lookups
     sourceSets.named("nonJsTest") {
         className("TestBuildConfig")

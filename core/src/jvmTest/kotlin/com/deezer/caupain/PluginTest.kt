@@ -144,7 +144,6 @@ class PluginTest {
         return DefaultDependencyUpdateChecker(
             configuration = configuration,
             fileSystem = FileSystem.SYSTEM,
-            mavenLocalResolver = NoMavenLocalResolver,
             httpClient = HttpClient(engine) {
                 install(ContentNegotiation) {
                     json(DefaultJson)

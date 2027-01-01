@@ -35,7 +35,6 @@ import com.deezer.caupain.internal.IODispatcher
 import com.deezer.caupain.internal.extension
 import com.deezer.caupain.model.Configuration
 import com.deezer.caupain.model.DEFAULT_POLICIES
-import com.deezer.caupain.model.DefaultMavenLocalResolver
 import com.deezer.caupain.model.DependenciesUpdateResult
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleConfiguration
@@ -43,7 +42,6 @@ import com.deezer.caupain.model.GradleDependencyVersion
 import com.deezer.caupain.model.GradleUpdateInfo
 import com.deezer.caupain.model.KtorLoggerAdapter
 import com.deezer.caupain.model.Logger
-import com.deezer.caupain.model.MavenLocalResolver
 import com.deezer.caupain.model.Policy
 import com.deezer.caupain.model.Repository
 import com.deezer.caupain.model.SelfUpdateInfo
@@ -187,7 +185,6 @@ public fun DependencyUpdateChecker(
     currentGradleVersion: String?,
     logger: Logger = Logger.EMPTY,
     selfUpdateResolver: SelfUpdateResolver? = null,
-    mavenLocalResolver: MavenLocalResolver = DefaultMavenLocalResolver,
     fileSystem: FileSystem = DefaultFileSystem,
     ioDispatcher: CoroutineDispatcher = IODispatcher,
     policies: List<Policy>? = null,
@@ -204,7 +201,6 @@ public fun DependencyUpdateChecker(
     },
     logger = logger,
     selfUpdateResolver = selfUpdateResolver,
-    mavenLocalResolver = mavenLocalResolver,
     fileSystem = fileSystem,
     ioDispatcher = ioDispatcher,
     policies = policies
@@ -220,7 +216,6 @@ public fun DependencyUpdateChecker(
     gradleConfiguration: GradleConfiguration?,
     logger: Logger = Logger.EMPTY,
     selfUpdateResolver: SelfUpdateResolver? = null,
-    mavenLocalResolver: MavenLocalResolver = DefaultMavenLocalResolver,
     fileSystem: FileSystem = DefaultFileSystem,
     ioDispatcher: CoroutineDispatcher = IODispatcher,
     policies: List<Policy>? = null,
@@ -228,7 +223,6 @@ public fun DependencyUpdateChecker(
     configuration = configuration,
     gradleConfiguration = gradleConfiguration,
     fileSystem = fileSystem,
-    mavenLocalResolver = mavenLocalResolver,
     httpClient = HttpClient {
         install(ContentNegotiation) {
             jsonIo(DefaultJson)
@@ -279,7 +273,6 @@ internal class DefaultDependencyUpdateChecker(
     private val versionCatalogParser: VersionCatalogParser,
     private val logger: Logger,
     private val selfUpdateResolver: SelfUpdateResolver?,
-    private val mavenLocalResolver: MavenLocalResolver,
     policies: List<Policy>?,
     gradleConfiguration: GradleConfiguration?,
 ) : DependencyUpdateChecker {
@@ -316,7 +309,6 @@ internal class DefaultDependencyUpdateChecker(
     private val infoResolver = DefaultMavenInfoResolver(
         httpClient = httpClient,
         fileSystem = fileSystem,
-        mavenLocalResolver = mavenLocalResolver,
         ioDispatcher = ioDispatcher,
         logger = logger
     )
@@ -325,7 +317,6 @@ internal class DefaultDependencyUpdateChecker(
         DefaultUpdatedVersionResolver(
             fileSystem = fileSystem,
             httpClient = httpClient,
-            mavenLocalResolver = mavenLocalResolver,
             repositories = configuration.repositories,
             pluginRepositories = configuration.pluginRepositories,
             logger = logger,

@@ -27,7 +27,6 @@ package com.deezer.caupain.resolver
 import com.deezer.caupain.model.Dependency
 import com.deezer.caupain.model.GradleDependencyVersion
 import com.deezer.caupain.model.Logger
-import com.deezer.caupain.model.MavenLocalResolver
 import com.deezer.caupain.model.Repository
 import com.deezer.caupain.model.group
 import com.deezer.caupain.model.maven.MavenInfo
@@ -50,7 +49,6 @@ internal interface MavenInfoResolver {
 internal class DefaultMavenInfoResolver(
     private val httpClient: HttpClient,
     private val fileSystem: FileSystem,
-    private val mavenLocalResolver: MavenLocalResolver,
     private val ioDispatcher: CoroutineDispatcher,
     private val logger: Logger
 ) : MavenInfoResolver {
@@ -71,7 +69,6 @@ internal class DefaultMavenInfoResolver(
                 .retrieveResource<MavenInfo?>(
                     fileSystem = fileSystem,
                     httpClient = httpClient,
-                    mavenLocalResolver = mavenLocalResolver,
                     default = null,
                     onRecoverableError = { error ->
                         logger.error(
@@ -155,7 +152,6 @@ internal class DefaultMavenInfoResolver(
             fileSystem = fileSystem,
             httpClient = httpClient,
             default = null,
-            mavenLocalResolver = mavenLocalResolver,
             onRecoverableError = { error ->
                 logger.error(
                     "Unable to fetch snapshot metadata for $group:$name:$updatedVersion from ${repository.url}",
